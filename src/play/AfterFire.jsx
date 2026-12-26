@@ -193,7 +193,7 @@ export default function AfterFire({ slug, cue }) {
       <Glass cue={invitation} quiet={lit && !done} onCue={next} />
       <div className={`play fire${lit ? ' lit' : ''}${done ? ' done' : ''}`}>
         <Map at={at} photo={photoFor(step.date)} cut={cut} onCut={setCut} burnt={done} />
-        <p className="story" aria-live="polite">{story}</p>
+        <p className="story" aria-live="polite"><span key={done ? 'done' : story} className="new">{story}</span></p>
         <Year now={step.date}>
           <Range label="Months after the fire" text={say(step)} min={FIRST} max={LAST} value={at} onChange={move} disabled={!done} style={{ '--from': `${(xOf(steps[FIRST].date) / CHART.width) * 100}%` }} />
         </Year>

@@ -200,7 +200,9 @@ export function createWorld({ canvas, projects = [], quality, reducedMotion = fa
 
   function pick(x, y) {
     if (!parts?.ready || focus.slug || focus.wanted) return null
-    raycaster.setFromCamera(onScreen(x, y), camera)
+    const { x: across, y: up } = onScreen(x, y), person = parts.cave.meet(across, up)
+    if (person !== null) return { slug: 'stoneks', part: { person } }
+    raycaster.setFromCamera(spot, camera)
     return parts.glass.pick(raycaster)
   }
 
@@ -241,7 +243,7 @@ export function createWorld({ canvas, projects = [], quality, reducedMotion = fa
     setPointer(x, y) { pointerGoal.set(clamp(x, -1, 1), clamp(y, -1, 1)) },
     // Where each stop leaves room for the glass: name -> { x, y, width, height } in CSS pixels, null for none.
     setFrames(next) { frames = next; if (parts?.cave) fitFrames(); still = false },
-    // The project under a point in CSS pixels and the part of its glass: a place on the leaf, or the number of a slab, block or crystal.
+    // The project under a point in CSS pixels and the part of its glass: a place on the leaf, or the number of a slab, block, crystal or person.
     pick,
     hover(found) {
       play.hover(found?.slug === 'homelab' ? found.part.index : -1)

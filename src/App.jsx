@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import Footer from './components/Footer'
 import Header from './components/Header'
 import Stage from './components/Stage'
@@ -15,6 +16,10 @@ export default function App({ initialPath }) {
   const { path, scene, leaveScene } = useSceneRouter(initialPath)
   const route = findRoute(path)
   const covered = scene && Boolean(route.project)
+  // A closed project stays until it has gone back into its glass.
+  const [shown, setShown] = useState(route.project)
+  if (route.project && route.project !== shown) setShown(route.project)
+  const project = route.project ?? (scene ? shown : null)
 
   return (
     <>
@@ -23,7 +28,7 @@ export default function App({ initialPath }) {
       <Header />
       <main id="main">
         {(scene || route.path === '/') && <Home inert={covered} />}
-        {route.project && <Project key={route.path} project={route.project} />}
+        {project && <Project key={project.slug} project={project} leaving={!route.project} onLeft={() => setShown(null)} />}
         {route.noindex && <NotFound />}
       </main>
       <Footer inert={covered} />

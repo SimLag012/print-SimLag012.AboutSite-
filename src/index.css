@@ -26,6 +26,7 @@
   --poster: min(13.6vw, 44svh);
   --huge: clamp(3.25rem, min(8.4vw, 19svh), 12rem);
   --firm: 520;
+  --ease: cubic-bezier(0.22, 0.75, 0.25, 1); /* quick to answer, soft to stop: for everything that moves */
 
   --gutter: clamp(1.25rem, 3vw, 3.5rem);
   --space: clamp(4rem, 9vw, 9rem);
@@ -46,8 +47,9 @@ body, [data-room] { color: var(--ink); }
 h1, h2, h3 { font-weight: var(--firm); line-height: 1.2; }
 h1:focus { outline: none; }
 
-a { color: inherit; text-decoration-color: var(--accent); text-decoration-thickness: 2px; text-underline-offset: 0.3em; }
-a:hover { text-decoration-color: currentColor; }
+a { color: inherit; text-decoration-color: var(--accent); text-decoration-thickness: 2px; text-underline-offset: 0.3em; transition: text-decoration-color 0.3s var(--ease), text-underline-offset 0.3s var(--ease); }
+a:hover { text-decoration-color: currentColor; text-underline-offset: 0.18em; }
+a:active { text-decoration-color: var(--accent); text-underline-offset: 0.1em; }
 :focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
 ::selection { background: var(--ink); color: var(--page); }
 
@@ -76,8 +78,8 @@ a:hover { text-decoration-color: currentColor; }
   overflow-wrap: normal;
 }
 .intro h1 { font-size: var(--poster); font-weight: 640; line-height: 0.86; letter-spacing: -0.06em; white-space: nowrap; }
-.work h3 a { text-decoration: none; }
-.work h3 a:hover { text-decoration: underline; text-decoration-thickness: 0.05em; text-underline-offset: 0.1em; text-decoration-color: var(--accent); }
+.work h3 a { text-decoration-color: transparent; text-decoration-thickness: 0.05em; text-underline-offset: 0.2em; }
+.work h3 a:hover { text-decoration-color: var(--accent); text-underline-offset: 0.1em; }
 [data-room='metashape'] :is(h1, h3) { font-weight: 420; }
 [data-room='homelab'] :is(h1, h3) { font-weight: 260; }
 [data-room='urban-analyzer'] :is(h1, h3) { font-weight: 520; }
@@ -86,8 +88,8 @@ a:hover { text-decoration-color: currentColor; }
 /* Header */
 .site-header { position: absolute; z-index: 4; inset: 0 0 auto; }
 .site-header .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 2rem; padding-block: 1rem; font-size: 0.9375rem; }
-.site-header a { display: inline-block; padding-block: 0.3rem; text-decoration: none; }
-.site-header a:hover { text-decoration: underline; }
+.site-header a { display: inline-block; padding-block: 0.3rem; text-decoration-color: transparent; }
+.site-header a:hover { text-decoration-color: var(--accent); }
 .site-name { font-weight: var(--firm); }
 .site-header nav { display: flex; flex-wrap: wrap; gap: 0 clamp(0.8rem, 2vw, 1.75rem); }
 
@@ -145,8 +147,8 @@ a:hover { text-decoration-color: currentColor; }
 .split { display: grid; gap: 0.75rem var(--gutter); }
 .split h2 { font-size: var(--lead); }
 .project-body { display: grid; gap: calc(var(--space) * 0.6); padding-bottom: var(--space); }
-.next a { display: block; padding-block: clamp(2rem, 5vw, 4.5rem); font-size: clamp(1.75rem, 5vw, 5rem); font-weight: var(--firm); line-height: 1.05; letter-spacing: -0.04em; text-decoration: none; }
-.next a:hover { text-decoration: underline; text-decoration-thickness: 0.05em; text-underline-offset: 0.12em; }
+.next a { display: block; padding-block: clamp(2rem, 5vw, 4.5rem); font-size: clamp(1.75rem, 5vw, 5rem); font-weight: var(--firm); line-height: 1.05; letter-spacing: -0.04em; text-decoration-color: transparent; text-decoration-thickness: 0.05em; text-underline-offset: 0.24em; }
+.next a:hover { text-decoration-color: var(--accent); text-underline-offset: 0.12em; }
 .next span { font-weight: 260; }
 
 .skip { position: absolute; left: -100vw; z-index: 9; padding: 0.75rem 1rem; background: var(--ink); color: var(--page); }
@@ -231,11 +233,12 @@ a:hover { text-decoration-color: currentColor; }
 .stops { position: fixed; z-index: 3; top: 50%; right: 0; display: grid; translate: 0 -50%; font-size: var(--note); opacity: var(--rest, 1); }
 .stops:focus-within { opacity: 1; }
 .stops a { position: relative; display: grid; align-items: center; justify-items: end; width: 2.75rem; height: 1.75rem; padding-right: 0.75rem; }
-.stops a::after { content: ''; width: 0.6rem; height: 2px; background: var(--ink); transition: width 0.25s; }
+.stops a::after { content: ''; width: 0.6rem; height: 2px; background: var(--ink); transition: width 0.3s var(--ease); }
+.stops a:hover::after { width: 1rem; }
 .stops a[aria-current]::after { width: 1.4rem; }
 .stops a:focus-visible { outline-offset: -2px; }
-.stops span { position: absolute; right: 100%; padding: 0.2rem 0.6rem; background: var(--ink); color: var(--page); white-space: nowrap; opacity: 0; pointer-events: none; }
-.stops a:is(:hover, :focus-visible) span { opacity: 1; }
+.stops span { position: absolute; right: 100%; padding: 0.2rem 0.6rem; background: var(--ink); color: var(--page); white-space: nowrap; opacity: 0; translate: 0.5rem 0; transition: opacity 0.3s var(--ease), translate 0.3s var(--ease); pointer-events: none; }
+.stops a:is(:hover, :focus-visible) span { opacity: 1; translate: 0 0; }
 .scene[data-tone='light'] .stops span { color: #fff; }
 .scene[data-tone='dark'] .stops span { color: #000; }
 
@@ -243,8 +246,9 @@ a:hover { text-decoration-color: currentColor; }
 
 /* The invitation: a ring that breathes next to a few words. It steps back once the visitor has started. */
 .cue { display: inline-flex; align-items: center; gap: 0.6rem; min-height: 2.75rem; padding: 0.4rem 0.8rem; border: 0; background: none; color: var(--ink); font: inherit; font-weight: var(--firm); cursor: pointer; transition: opacity 0.8s; }
-.cue::before { content: ''; width: 0.8rem; height: 0.8rem; border: 2px solid var(--accent); border-radius: 50%; }
-.cue:hover { text-decoration: underline; text-decoration-color: var(--accent); text-decoration-thickness: 2px; text-underline-offset: 0.3em; }
+.cue::before { content: ''; width: 0.8rem; height: 0.8rem; border: 2px solid var(--accent); border-radius: 50%; transition: background 0.3s var(--ease), scale 0.3s var(--ease); }
+.cue:hover::before { background: var(--accent); scale: 1.2; }
+.cue:active::before { scale: 0.75; }
 .cue.quiet { font-weight: 340; }
 .cue.gone { opacity: 0; }
 
@@ -301,7 +305,9 @@ a:hover { text-decoration-color: currentColor; }
 .scene .services { gap: 0; }
 .services li { border-top: 1px solid var(--line); }
 .services button { position: relative; display: grid; width: 100%; padding: 0.55rem 0 0.6rem 1.5rem; border: 0; background: none; color: inherit; font: inherit; line-height: 1.35; text-align: left; cursor: pointer; }
-.services button::before { content: ''; position: absolute; top: 1.05rem; left: 0.15rem; width: 0.55rem; height: 0.55rem; border-radius: 50%; box-shadow: inset 0 0 0 2px var(--muted); transition: background 0.5s, box-shadow 0.5s; }
+.services button::before { content: ''; position: absolute; top: 1.05rem; left: 0.15rem; width: 0.55rem; height: 0.55rem; border-radius: 50%; box-shadow: inset 0 0 0 2px var(--muted); transition: background 0.5s, box-shadow 0.5s, scale 0.3s var(--ease); }
+.services button:hover::before { scale: 1.35; }
+.services button:active::before { scale: 0.8; }
 .services .awake button::before { background: #5be38a; box-shadow: 0 0 0.7rem #5be38a; }
 .services .planned button::before { border-radius: 0; box-shadow: none; outline: 1px dashed var(--muted); }
 .services b { font-weight: var(--firm); }
@@ -311,12 +317,17 @@ a:hover { text-decoration-color: currentColor; }
 .channels { display: flex; gap: 1.25rem; margin: 0; padding: 0; border: 0; }
 .channels label { position: relative; cursor: pointer; }
 .channels input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
-.channels span { display: block; padding-block: 0.35rem; border-bottom: 3px solid transparent; }
-.channels input:checked + span { border-color: var(--accent); font-weight: var(--firm); }
+.channels span, .places button { background: linear-gradient(var(--line-of, var(--accent)), var(--line-of, var(--accent))) left bottom / 0 3px no-repeat; transition: background-size 0.4s var(--ease), translate 0.2s var(--ease); }
+:is(.channels label, .places button):active { translate: 0 1px; }
+.channels span { display: block; padding-block: 0.35rem; }
+.channels label:hover span, .places button:hover { background-size: 35% 3px; }
+.channels input:checked + span, .places button[aria-pressed='true'] { background-size: 100% 3px; font-weight: var(--firm); }
 .channels input:focus-visible + span { outline: 2px solid var(--ink); outline-offset: 3px; }
 .message { display: grid; grid-template-columns: 1fr auto; background: #fff; color: #0b1822; }
 .message textarea { min-width: 0; padding: 0.7rem 0.8rem; border: 0; background: none; color: inherit; font: inherit; line-height: 1.4; resize: none; }
-.message button { min-width: 5rem; border: 0; background: #0b1822; color: #fff; font: inherit; font-weight: var(--firm); cursor: pointer; }
+.message button { min-width: 5rem; border: 0; background: #0b1822; color: #fff; font: inherit; font-weight: var(--firm); cursor: pointer; transition: background 0.3s var(--ease); }
+.message button:hover { background: #0d5593; }
+.message button:active { background: #083a66; }
 .message button:disabled { background: #4a5a68; cursor: default; }
 .read { min-height: 9.2rem; }
 .read > div { display: grid; grid-template-columns: 7rem 1fr; gap: 0.75rem; padding-block: 0.35rem; border-top: 1px solid var(--line); line-height: 1.4; animation: appear 0.5s backwards; }
@@ -337,8 +348,11 @@ a:hover { text-decoration-color: currentColor; }
 .scene .mine { gap: 1rem; min-height: 9rem; align-content: start; }
 .mine .story { min-height: 4.5em; }
 .places { display: flex; flex-wrap: wrap; gap: 0 1.25rem; animation: appear 1.2s; }
-.places button { min-height: 2.75rem; padding: 0; border: 0; border-bottom: 3px solid transparent; background: none; color: inherit; font: inherit; cursor: pointer; }
-.places button[aria-pressed='true'] { border-color: var(--accent); font-weight: var(--firm); }
+.places button { min-height: 2.75rem; padding: 0; border: 0; background-color: transparent; color: inherit; font: inherit; cursor: pointer; }
+.places .hello { --line-of: currentcolor; background-size: 100% 1px; }
+.places .hello:hover { background-size: 100% 3px; }
+.new { display: inline-block; }
+.mine :is(b, q) { display: block; }
 .visit { max-width: 26em; }
 
 /* An open project covers the page underneath, which keeps its scroll position. */
@@ -351,11 +365,13 @@ a:hover { text-decoration-color: currentColor; }
   inset: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
-  animation: arrive 0.6s 0.35s ease-out backwards;
+  animation: arrive 0.7s 0.3s var(--ease) backwards;
   --huge: clamp(3rem, min(15.5vw, 6.2vw + 1.2rem), 5.25rem);
   --space: 3rem;
 }
-@keyframes arrive { from { opacity: 0; transform: translateX(2rem); } }
+@keyframes arrive { from { opacity: 0; transform: translateY(3rem); } }
+@keyframes leave { to { opacity: 0; } }
+.scene .project.leaving { pointer-events: none; animation: leave 1ms forwards; }
 .scene .project :is(.split, .rows > div, .project-header) { grid-template-columns: minmax(0, 1fr); }
 .scene .project-header { padding-block: 1.75rem 2.5rem; }
 .scene .next a { padding-block: 2rem; font-size: 2rem; }
@@ -404,6 +420,9 @@ a:hover { text-decoration-color: currentColor; }
 }
 @media (min-width: 64rem) {
   .scene .project { left: auto; width: 608px; } /* PANEL in src/world/camera.js */
+  /* The panel is drawn out of the glass at its side, and goes back into it. */
+  @keyframes arrive { from { clip-path: inset(0 100% 0 0); } }
+  @keyframes leave { to { clip-path: inset(0 100% 0 0); } }
   /* The glass already shows the screenshot, so the panel keeps only its credit. */
   .world.visible ~ main .plate img { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); }
   .world.visible ~ main .plate:not(:has(figcaption)) { padding: 0; }
@@ -472,11 +491,31 @@ a:hover { text-decoration-color: currentColor; }
   .scene .work[data-room='metashape'] h3 { animation: breathe 9s ease-in-out infinite; }
   .timing i { animation: sweep 1.15s ease-in-out infinite alternate; }
   .cue:not(.quiet)::before { animation: invite 2.4s ease-out infinite; }
+  /* Text moves with the scroll, never on a clock: --presence and --side come from Stage.jsx. What is further down has a longer way. */
+  .scene [data-range]:not(.intro, .contact) .pane > :not(.view) { translate: 0 calc((1 - var(--presence, 1)) * var(--side, 1) * var(--far, 2.5rem)); }
+  .scene .pane > .head { --far: 1.25rem; }
+  .scene .pane > .play { --far: 4rem; }
+  .scene .pane > .foot { --far: 5.5rem; }
+  .new { animation: renew 0.5s var(--ease); }
+  .scene .project-header > * { animation: follow 0.7s 0.4s var(--ease) backwards; }
+  .scene .project-header > :nth-child(2) { animation-delay: 0.46s; }
+  .scene .project-header > :nth-child(3) { animation-delay: 0.52s; }
+  .scene .project-header > :nth-child(4) { animation-delay: 0.58s; }
+  .scene .project.leaving { animation: leave 0.45s var(--ease) forwards; }
+  input[type='range']::-webkit-slider-thumb { transition: scale 0.25s var(--ease); }
+  input[type='range']::-moz-range-thumb { transition: scale 0.25s var(--ease); }
+  input[type='range']:hover::-webkit-slider-thumb { scale: 1.15; }
+  input[type='range']:hover::-moz-range-thumb { scale: 1.15; }
+  input[type='range']:active::-webkit-slider-thumb { scale: 0.9; }
+  input[type='range']:active::-moz-range-thumb { scale: 0.9; }
 }
+@keyframes renew { from { opacity: 0.3; translate: 0 0.3rem; } }
+@keyframes follow { from { translate: 2.5rem 0; } }
 @keyframes sweep { from { left: 0; } to { left: 100%; } }
 @keyframes invite { from { box-shadow: 0 0 0 0 var(--accent); } 70%, to { box-shadow: 0 0 0 0.9rem transparent; } }
 @keyframes breathe { 50% { font-weight: 700; } }
 
 @media (forced-colors: active) {
   .stops a::after, .loading i { background: CanvasText; }
+  .channels input:checked + span, .places button[aria-pressed='true'] { text-decoration: underline; }
 }

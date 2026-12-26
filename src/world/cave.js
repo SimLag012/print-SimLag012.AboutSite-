@@ -91,19 +91,20 @@ export function createCave({ renderer, deep, onChange }) {
     },
     // open: 0..1. near and far: the cave loads when a visitor is close, and leaves the memory when they are gone.
     update(view) {
-      const { open, near, far, place, look, time, delta } = view, { uCave, uCaveTurn, uCaveOpen, uCaveDeep, uCaveWindow } = uniforms
+      const { open, near, far, place, person, look, time, delta } = view, { uCave, uCaveTurn, uCaveOpen, uCaveDeep, uCaveWindow } = uniforms
       if (deep && near && !loading) enter()
       if (far) leave()
       uCaveDeep.value = deep ? 1 : 0
       if (!deep) showPicture(view)
       else if (cavern?.ready() && open > 0) {
         centre.set(uCaveWindow.value.x * 2 - 1, uCaveWindow.value.y * 2 - 1)
-        cavern.render({ place, look, centre, time, delta })
+        cavern.render({ place, person, look, centre, time, delta })
         uCave.value = [cavern.texture, cavern.texture]
         uCaveTurn.value = 1
       }
       uCaveOpen.value = (deep ? cavern?.ready() : shown) ? open : 0
     },
+    meet: (x, y) => (deep && uniforms.uCaveOpen.value > 0.9 ? cavern?.meet(x, y) ?? null : null),
     dispose() { disposed = true; leave(); for (const texture of loaded.values()) texture?.dispose(); loaded.clear(); nothing.dispose() },
   }
 }

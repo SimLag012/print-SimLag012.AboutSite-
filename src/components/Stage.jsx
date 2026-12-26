@@ -59,6 +59,12 @@ export default function Stage({ slug, onFail }) {
       for (const section of timelineRef.current.sections) {
         const presence = timelineRef.current.presence(section, y)
         section.shown = presence
+        // Text comes from below and leaves upwards, with the scroll. It leaves by a shorter way, so it keeps clear of the header.
+        const side = y < timelineRef.current.centre(section) ? 1 : -0.3
+        if (side !== section.side) {
+          section.side = side
+          section.element.style.setProperty('--side', side)
+        }
         const seen = world && !(focused && section.element.contains(focused)) ? Math.min(presence, timelineRef.current.settled(section, world.progress())) : presence
         if (seen !== section.seen) {
           section.seen = seen
@@ -101,7 +107,7 @@ export default function Stage({ slug, onFail }) {
       if (pointerType === 'touch' || press) return
       const found = target === canvas ? world.pick(clientX, clientY) : null
       world.hover(found)
-      canvas.style.cursor = !found ? '' : canDrag(found.slug) ? 'grab' : 'pointer'
+      canvas.style.cursor = !found ? '' : canDrag(found.slug) && found.part?.person === undefined ? 'grab' : 'pointer'
     }
     /*
       Playing on the glass. A tap or a click plays the part under it, a sideways drag moves through time.

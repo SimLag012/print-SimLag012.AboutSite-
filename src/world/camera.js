@@ -12,7 +12,7 @@ const SHOTS = {
   stoneks: { azimuth: -16, elevation: 7, size: [0.98, 0.92] },
   about: { azimuth: 34, elevation: 8, size: [1.0, 0.86] },
   skills: { azimuth: 30, elevation: 9, size: [1.0, 0.86] },
-  contact: { azimuth: -14, elevation: 4, distance: 6.4, x: 0.40, y: 0.14, tall: 0.36, size: [1.05, 1.05] },
+  contact: { azimuth: -14, elevation: 4, distance: 6.4, x: 0.40, y: 0.14, tall: 0.25, size: [1.05, 1.05] },
 }
 const PANEL = { width: 608, from: 1024 } // the page's project panel, in CSS pixels; below `from` it covers the whole width
 const FOV = 28, NEAREST = 3.6

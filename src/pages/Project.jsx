@@ -3,12 +3,13 @@ import { projects } from '../data/projects'
 
 const toRows = (items) => items.map(({ title, name, text }) => [title ?? name, text])
 
-export default function Project({ project }) {
+export default function Project({ project, leaving, onLeft }) {
   const { overview, highlights, stack } = project.details
   const next = projects[(projects.indexOf(project) + 1) % projects.length]
 
   return (
-    <article className="project" data-room={project.slug}>
+    <article className={leaving ? 'project leaving' : 'project'} data-room={project.slug} inert={leaving}
+      onAnimationEnd={({ target, currentTarget }) => { if (leaving && target === currentTarget) onLeft() }}>
       <header className="wrap project-header">
         <p className="back"><a href="/#work" data-close>Back to all work</a></p>
         <h1 tabIndex={-1}>{project.title}</h1>

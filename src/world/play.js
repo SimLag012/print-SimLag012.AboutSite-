@@ -28,7 +28,7 @@ export function createPlay({ reducedMotion }) {
     metashape: { full: 0.5, person: null },
     homelab: { awake: [], planned: -1, open: -1 },
     'urban-analyzer': { lit: [] },
-    stoneks: { charge: 0, light: false, places: [], place: 0, look: { turn: 0, tilt: 0 } },
+    stoneks: { charge: 0, light: false, places: [], place: 0, person: null, look: { turn: 0, tilt: 0 } },
   }
   // How far each mood of a room is on, in the order of MOODS in rooms.js.
   const moods = { afterfire: { ash: 0, dawn: 0, fire: 0 }, homelab: { awake: 0 }, 'urban-analyzer': { day: 0 }, stoneks: { light: 0, awake: 0 } }
