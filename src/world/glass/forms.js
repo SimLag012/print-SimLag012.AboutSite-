@@ -6,20 +6,31 @@ export const COLS = 7
 
 // plan: half length, half depth of one row, thickness, edge radius. cut: outer corner, cell corner, distance between open rows, slit
 // between open columns. open: rows, columns. look: frost, film, lamps, facets.
-// radius: for hovering and for leader lines on the page.
 export const FORMS = {
-  ribbon: { id: 0, plan: [1.40, 0.078, 0.050, 0.022], cut: [0.42, 0, 0, 0], open: [0, 0], look: [0.72, 1, 0, 0], radius: 1.25 },
-  rack: { id: 1, plan: [0.98, 0.56, 0.115, 0.022], cut: [0.03, 0.12, 0.262, 0], open: [1, 0], look: [0.10, 0.12, 1, 0], radius: 1.1 },
-  leaf: { id: 2, plan: [1.12, 0.078, 0.034, 0.015], cut: [0.02, 0, 0, 0], open: [0, 0], look: [0.72, 0, 0, 0], radius: 1.1 },
-  body: { id: 3, plan: [1.00, 0.078, 0.026, 0.012], cut: [0.02, 0, 0, 0], open: [0, 0], look: [0.74, 0, 0, 0], radius: 0.9 },
-  blocks: { id: 4, plan: [0.88, 0.108, 0.050, 0.010], cut: [0.01, 0.012, 0.250, 0.016], open: [1, 1], look: [0.14, 0, 0, 0], radius: 1.05 },
-  steps: { id: 5, plan: [1.12, 0.062, 0.270, 0.007], cut: [0.01, 0.007, 0, 0.002], open: [0, 1], look: [0.30, 0, 0, 1], radius: 1.1 },
-  sheets: { id: 6, plan: [0.56, 0.74, 0.030, 0.012], cut: [0.03, 0.05, 0.250, 0], open: [1, 0], look: [0.22, 0.45, 0, 0], radius: 0.95 },
-  pane: { id: 7, plan: [1.28, 0.1333, 0.050, 0.020], cut: [0.05, 0, 0, 0], open: [0, 0], look: [0.05, 0, 0, 0], radius: 1.3 },
+  blade: { id: 0, plan: [0.360, 0.075, 0.050, 0.020], cut: [0.065, 0, 0, 0], open: [0, 0], look: [0.34, 0, 0, 0] },
+  rack: { id: 1, plan: [0.98, 0.56, 0.115, 0.022], cut: [0.03, 0.12, 0.262, 0], open: [1, 0], look: [0.16, 0.10, 1, 0] },
+  leaf: { id: 2, plan: [1.12, 0.078, 0.034, 0.015], cut: [0.02, 0, 0, 0], open: [0, 0], look: [0.72, 0, 0, 0] },
+  soft: { id: 3, plan: [0.95, 0.078, 0.026, 0.012], cut: [0.02, 0, 0, 0], open: [0, 0], look: [0.66, 0.30, 0, 0] },
+  blocks: { id: 4, plan: [0.88, 0.108, 0.050, 0.010], cut: [0.01, 0.012, 0.250, 0.016], open: [1, 1], look: [0.14, 0, 0, 0] },
+  crystal: { id: 5, plan: [0.90, 0.045, 0.90, 0.010], cut: [0.01, 0.010, 0, 0.004], open: [0, 1], look: [0.20, 0, 0, 0.35] },
+  sheets: { id: 6, plan: [0.56, 0.74, 0.030, 0.012], cut: [0.03, 0.05, 0.250, 0], open: [1, 0], look: [0.22, 0.45, 0, 0] },
+  blades: { id: 8, plan: [2.6, 0.075, 0.050, 0.020], cut: [0.05, 0.03, 0, 0.012], open: [0, 1], look: [0.34, 0, 0, 0] },
+  pane: { id: 7, plan: [1.28, 0.1333, 0.050, 0.020], cut: [0.05, 0, 0, 0], open: [0, 0], look: [0.05, 0, 0, 0] },
 }
 
-const BY_SLUG = { afterfire: 'leaf', metashape: 'body', homelab: 'rack', 'urban-analyzer': 'blocks', stoneks: 'steps' }
-export const formOf = (slug) => BY_SLUG[slug] ?? 'ribbon'
+const BY_SLUG = { afterfire: 'leaf', metashape: 'soft', homelab: 'rack', 'urban-analyzer': 'blocks', stoneks: 'crystal' }
+export const formOf = (slug) => BY_SLUG[slug] ?? 'blade'
+
+// The seven crystals of the cluster, one per column: where the foot stands, which way it points, length, half width.
+export const CRYSTALS = [
+  { foot: [-0.24, -0.50, 0.08], lean: [-0.95, 1, 0.20], long: 0.74, wide: 0.105 },
+  { foot: [-0.18, -0.60, -0.12], lean: [-0.52, 1, -0.28], long: 1.05, wide: 0.135 },
+  { foot: [-0.12, -0.62, 0.16], lean: [-0.26, 1, 0.42], long: 0.78, wide: 0.120 },
+  { foot: [0.00, -0.78, 0.00], lean: [0.05, 1, 0.02], long: 1.62, wide: 0.205 },
+  { foot: [0.12, -0.62, 0.17], lean: [0.34, 1, 0.40], long: 0.88, wide: 0.125 },
+  { foot: [0.20, -0.60, -0.10], lean: [0.55, 1, -0.22], long: 1.18, wide: 0.145 },
+  { foot: [0.26, -0.48, 0.06], lean: [1.10, 1, 0.12], long: 0.70, wide: 0.100 },
+]
 
 export const cellGlsl = /* glsl */ `
   const float ROWS = ${ROWS.toFixed(1)}, COLS = ${COLS.toFixed(1)};
@@ -31,8 +42,10 @@ export const formsGlsl = /* glsl */ `
   ${cellGlsl}
   uniform ivec2 uForm; uniform float uMorph, uTime;
   uniform vec4 uPlan[2], uCut[2]; uniform vec2 uOpen[2];
-  uniform vec4 uPull; // the pointer: where along the ribbon, how far in x, y and z
-  uniform float uSlide[${ROWS}];
+  uniform float uIris, uLeave, uTouched; uniform vec2 uTilt; // the blades: how far open, how far gone, which one the pointer is on, how they face the pointer
+  uniform float uSlide[${ROWS}], uKnock[${COLS}], uAwoken;
+  uniform float uChar, uGrow; // how much of the leaf has burned, how much of its green is back
+  uniform float uFull, uPlinth; // the soft volume, 0 slim to 1 full; 1 when it lies flat under a person
   uniform float uPane; // half width of the pane that carries a screenshot
   const float PI = 3.14159265;
   float planY; // half depth of a row at this vertex
@@ -45,26 +58,14 @@ export const formsGlsl = /* glsl */ `
     vec2 a;      // angle of the row offsets, angle of a row's own width (0 up, half pi away from the camera)
     float wide, bend, flatten; // width factor, total turn of the cross-section (two pi closes it), depth factor
     float pleat, crease;       // folds across the sheet, fold along its middle
-    float groove;              // line down the front and back of a closed form
     float roll;                // turn of the whole form in the picture plane
   };
 
-  float swell(float a, float b, float x) { return smoothstep(a, b, x); }
-  // A person reduced to an idol: closed legs, hips, waist, shoulders, neck, head. Belly and hips fill and slim, slowly.
-  float fill() { return 0.5 - 0.5 * cos(uTime * 0.55 + 0.5); }
+  // An abstract body: one soft volume that fills and slims. Its fullest part sinks as it grows. As a plinth it is a flat round lens.
   float girth(float s) {
-    float full = fill();
-    float r = mix(0.075, 0.125 + 0.012 * full, swell(-0.96, -0.66, s));
-    r = mix(r, 0.112 + 0.015 * full, swell(-0.66, -0.48, s));
-    r = mix(r, 0.222 + 0.060 * full, swell(-0.48, -0.06, s));
-    r = mix(r, 0.158 + 0.120 * full, swell(-0.06, 0.18, s));
-    r = mix(r, 0.262 + 0.020 * full, swell(0.16, 0.47, s));
-    r = mix(r, 0.066 + 0.010 * full, swell(0.49, 0.625, s));
-    float head = (s - 0.815) / 0.178, low = max((-0.92 - s) / 0.08, 0.0);
-    head = 0.128 * sqrt(max(1.0 - head * head, 0.0));
-    r *= 1.0 - swell(0.64, 0.80, s);
-    r = 0.5 * (r + head + sqrt((r - head) * (r - head) + 0.0012 * smoothstep(0.95, 0.75, s)));
-    return r * sqrt(max(1.0 - low * low, 0.0)) + 0.004;
+    float belly = 0.10 * sin(s * 2.6 + 0.4 + 0.25 * sin(uTime * 0.5)) - 0.16 * uFull * s;
+    float volume = (mix(0.24, 0.52, uFull) * (1.0 + belly) + 0.008 * sin(uTime * 0.9)) * pow(max(1.0 - s * s, 0.0), 0.46) + 0.003;
+    return mix(volume, 0.46 * pow(max(1.0 - s * s, 0.0), 0.5) + 0.003, uPlinth);
   }
   // Blocks rise one by one, in no visible order.
   float blockHeight(vec2 cell, float arrive) {
@@ -72,59 +73,56 @@ export const formsGlsl = /* glsl */ `
     float order = hash(cell * 3.1 + 40.0) * 0.55;
     return mix(0.05, 0.10 + 0.72 * h * h * middle + 0.12 * h, ease(0.38 + order * 0.9, 0.62 + order * 0.65, arrive));
   }
-  // The price line. Each step comes up a little too far and drops into its place.
-  float stepHeight(float col, float arrive) {
-    float goal = col < 0.5 ? -0.42 : col < 1.5 ? -0.24 : col < 2.5 ? -0.05 : col < 3.5 ? -0.19 : col < 4.5 ? 0.02 : col < 5.5 ? 0.22 : 0.42;
-    float x = clamp((arrive - 0.45 - col * 0.055) / 0.2, 0.0, 1.0);
-    return goal * ease(0.0, 0.72, x) + 0.06 * sin(PI * ease(0.35, 1.0, x)) * step(0.001, x);
-  }
   float thickness(int id, float plain, vec2 cell, float arrive) { return id == 4 ? blockHeight(cell, arrive) : plain; }
 
   Pose form(int id, float s, vec2 cell, float arrive) {
     float far = cell.y - (ROWS - 1.0) * 0.5, t = uTime * 0.22;
-    Pose p = Pose(vec3(0.0), vec2(0.0), 1.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0);
+    Pose p = Pose(vec3(0.0), vec2(0.0), 1.0, 0.0, 1.0, 0.0, 0.0, 0.0);
     if (id == 1) {
-      p.c = vec3(s * 0.98, 0.0, 0.42 * uSlide[int(cell.y)]);
+      p.c = vec3(s * 0.98, 0.0, 0.30 * uSlide[int(cell.y)]);
       p.a = vec2(0.0, PI * 0.5);
     } else if (id == 2) {
       float blade = clamp((s + 0.60) / 1.60, 0.0, 1.0);
       p.c = vec3(s * 1.12, 0.10 * sin(s * 2.4 + 0.3), 0.20 * s * s - 0.05 + 0.03 * sin(t * 2.0 + s * 2.0));
-      p.a = vec2(-0.42 + 0.42 * s + 0.05 * sin(t * 1.7));
+      float wilt = uChar * (1.0 - 0.75 * uGrow);
+      p.c.z += 0.10 * wilt * s;
+      p.a = vec2(-0.42 + 0.42 * s + 0.05 * sin(t * 1.7) + 0.30 * wilt * s);
       p.wide = 0.030 + 1.02 * pow(max(sin(PI * pow(blade, 0.70)), 0.0), 0.92);
-      p.bend = 0.55 + 2.2 * (1.0 - ease(0.55, 1.0, arrive)) + 0.10 * sin(t * 2.3 + 1.0);
+      p.bend = 0.55 + 2.2 * (1.0 - ease(0.55, 1.0, arrive)) + 0.10 * sin(t * 2.3 + 1.0) + 1.15 * wilt;
+      p.pleat = 0.030 * wilt;
       p.crease = 0.13 * smoothstep(-0.6, -0.2, s);
       p.roll = 0.62;
     } else if (id == 3) {
-      float r = girth(s);
-      p.c = vec3(s, 0.0, 0.035 * sin(s * 4.4 + 0.6) + 0.045 * fill() * exp(-pow((s - 0.06) / 0.2, 2.0)));
+      p.c = mix(vec3(s * mix(0.86, 0.80, uFull), 0.0, 0.05 * sin(s * 2.0 + t * 2.0)), vec3(s * 0.045 - 0.905, 0.0, 0.0), uPlinth);
       p.a = vec2(PI);
-      p.wide = r * PI / (ROWS * planY);
+      p.wide = girth(s) * PI / (ROWS * planY);
       p.bend = PI * 2.0;
-      p.flatten = mix(0.80 + 0.12 * fill(), 0.62, smoothstep(0.0, 0.40, s)) + 0.50 * smoothstep(0.50, 0.64, s);
-      p.groove = 0.050 * smoothstep(-0.02, -0.30, s) * smoothstep(-1.0, -0.90, s);
-      p.roll = PI * 0.5;
+      p.flatten = mix(0.86, 1.0, uPlinth);
+      p.roll = PI * 0.5 - 0.16 * (1.0 - uPlinth);
     } else if (id == 4) {
       p.c = vec3(s * 0.88, -0.45 + 0.5 * blockHeight(cell, arrive), 0.0);
       p.a = vec2(PI * 0.5);
     } else if (id == 5) {
-      p.c = vec3(s * 1.12, stepHeight(cell.x, arrive), 0.0);
+      p.c = vec3(s * 0.90, 0.0, 0.0);
       p.a = vec2(PI * 0.5);
     } else if (id == 6) {
       p.c = vec3(s * 0.56 + far * 0.13, 0.015 * sin(t * 2.0 + far), 0.0);
       p.a = vec2(PI * 0.5, 0.0);
     } else if (id == 7) {
       p.c = vec3(s * uPane, 0.0, 0.0);
-    } else {
-      float turn = 1.44 * ease(-1.05, -0.02, s) + 1.74 * ease(-0.40, 0.86, s) - 0.20 + 0.06 * sin(t + s * 1.6);
-      float knot = exp(-pow((s + 0.10) / 0.42, 2.0));
-      p.c = vec3(s * 1.36, -0.06 - 0.21 * exp(-pow((s + 0.36) / 0.36, 2.0)) + 0.27 * ease(-0.55, 0.75, s) + 0.02 * sin(t * 1.3 + s * 2.0),
-        0.20 * sin(s * 2.6 + 0.5) - 0.12 * s * s);
-      p.c += uPull.yzw * exp(-pow((s - uPull.x) / 0.55, 2.0));
-      p.a = vec2(turn + (uPull.z - uPull.w) * 0.5 * (s - uPull.x) * exp(-pow((s - uPull.x) / 0.6, 2.0)));
-      p.wide = 1.0 - 0.16 * knot + 0.10 * ease(0.1, 0.8, s);
-      p.pleat = 0.060 * knot;
     }
     return p;
+  }
+  // One of the seven blades of the iris, one for each stop. along and y: -1..1 across the blade.
+  vec3 blade(int i, float along, float y) {
+    float n = float(i), shut = 1.0 - uIris, gone = ease(0.05 * n - 0.05, 0.40 + 0.05 * n, uLeave) * float(i > 0);
+    float angle = (n + 0.5) / COLS * 2.0 * PI + 0.10 * sin(uTime * 0.35) + 1.25 * shut + 0.9 * gone;
+    vec2 ray = vec2(cos(angle), sin(angle)), side = vec2(-ray.y, ray.x);
+    float reach = 0.66 + 0.30 * y - 0.16 * along - 0.12 * along * along - 0.42 * shut + 0.05 * float(abs(uTouched - n) < 0.5);
+    vec3 p = vec3(ray * reach + side * along * (0.52 + 0.14 * y), 0.16 * along + 0.10 * y * y - 0.05);
+    p.z += dot(p.xy, uTilt);
+    p.xy -= uTilt * p.z;
+    return p + vec3(ray * 6.0, 1.6) * gone;
   }
   vec3 direction(float a) { return vec3(0.0, cos(a), -sin(a)); }
 
@@ -140,9 +138,28 @@ export const formsGlsl = /* glsl */ `
     p.flatten = mix(A.flatten, B.flatten, shape);
     p.pleat = mix(A.pleat, B.pleat, shape);
     p.crease = mix(A.crease, B.crease, shape);
-    p.groove = mix(A.groove, B.groove, shape);
     p.roll = mix(A.roll, B.roll, move);
     return p;
+  }
+  const vec3 FOOT[${COLS}] = vec3[${COLS}](${CRYSTALS.map(({ foot }) => `vec3(${foot.map((v) => v.toFixed(3))})`).join(', ')});
+  const vec3 LEAN[${COLS}] = vec3[${COLS}](${CRYSTALS.map(({ lean }) => `vec3(${lean.map((v) => v.toFixed(3))})`).join(', ')});
+  const vec2 SIZE[${COLS}] = vec2[${COLS}](${CRYSTALS.map(({ long, wide }) => `vec2(${long.toFixed(3)}, ${wide.toFixed(3)})`).join(', ')});
+  // A block of the sheet cut into a crystal: eight sides and a point. q: -1..1 across the block, angle: of its rim, from the foot (-90)
+  // to the tip (90 degrees). frame: across, across, along. up: 0 at the foot, 1 at the tip.
+  vec3 crystal(int i, vec2 q, float angle, out mat3 frame, out float up) {
+    vec3 along = normalize(LEAN[i] + vec3(uKnock[i] * 0.9, 0.0, uKnock[i] * 0.4));
+    float turn = float(i) * 1.9 + 0.35, k = clamp((abs(angle) - 0.245) / 1.32, 0.0, 1.0), wide;
+    vec3 side = vec3(cos(turn), 0.0, sin(turn));
+    side = normalize(side - along * dot(side, along));
+    frame = mat3(side, cross(along, side), along);
+    if (angle > 0.0) { up = mix(0.70 + 0.05 * sin(turn * 3.0), 1.0, k); wide = mix(0.90, 0.015, k); }
+    else { up = mix(0.16, 0.0, k); wide = mix(1.0, 0.30, k); }
+    q = clamp(q * vec2(1.14, 1.05), -1.0, 1.0); // closes the slits that the sheet leaves at the corners of a block
+    q /= max(1.0, (abs(q.x) + abs(q.y)) / 1.36);
+    vec3 at = FOOT[i] + frame * vec3(q * SIZE[i].y * wide, up * SIZE[i].x);
+    at.y += 0.025 * sin(uTime * 0.6) - uKnock[i] * 0.3;
+    // Once the cave is there it shrinks away towards the far wall, where the crystals of the game are.
+    return at * (1.0 - uAwoken) + vec3(0.25, 0.30, -1.5) * uAwoken;
   }
   // sin(x) / x and (1 - sin(x) / x) / x, exact near zero: the normals come from second differences and show every rounding error.
   float sinc(float x) { return abs(x) < 0.2 ? 1.0 - x * x / 6.0 : sin(x) / x; }
@@ -157,7 +174,6 @@ export const formsGlsl = /* glsl */ `
     float h = whole * p.wide, bend = p.bend * 0.5, at = rowAt * p.wide, v = (rowAt + y) / whole;
     vec2 e = arc(at, h, bend), o = arc(at + y * p.wide, h, bend) - e;
     float fold = p.pleat * sin(v * 6.5 + s * 5.0 + 0.4) + p.crease * p.wide * (sqrt(v * v + 0.004) - 0.4);
-    fold += p.groove * (exp(-v * v / 0.006) - exp(-(1.0 - abs(v)) * (1.0 - abs(v)) / 0.006));
     vec3 deepRow = direction(p.a.x - PI * 0.5), deepOwn = direction(p.a.y - PI * 0.5);
     vec3 q = p.c + direction(p.a.x) * e.x + deepRow * e.y * p.flatten + direction(p.a.y) * o.x + deepOwn * (o.y * p.flatten + fold);
     float c = cos(p.roll), z = sin(p.roll);

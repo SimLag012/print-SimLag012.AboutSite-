@@ -1,6 +1,7 @@
 // The photo studio as one GLSL function: cyclorama, floor, softboxes and dark flags. The backdrop, every reflection and
 // every refraction read the same function, so nothing needs an environment map.
 import * as THREE from 'three'
+import { caveGlsl } from './cave.js'
 
 export const FLOOR = -1.05
 const v3 = (v) => `vec3(${v.x.toFixed(5)}, ${v.y.toFixed(5)}, ${v.z.toFixed(5)})`
@@ -39,8 +40,6 @@ export const createStudioUniforms = () => ({
   uFill: { value: new THREE.Color(1, 1, 1) }, // light on matt glass
   uGlow: { value: new THREE.Color(0, 0, 0) }, // low light along the horizon
   uFootprint: { value: null },
-  uPoster: { value: null }, // the name, painted on the wall in screen space
-  uPosterShift: { value: 2 }, // how far it has scrolled up, in screen heights; from 1 it is out of sight
   uEncode: { value: 0 }, // 1 while drawing to the compact screen target
 })
 
@@ -56,14 +55,6 @@ export const studioGlsl = /* glsl */ `
     return sqrt(max(min(c, 0.72) + 0.28 * (1.0 - exp(-x / 0.28)), 0.0));
   }
   vec3 toRig(vec3 v) { return vec3(uRig.x * v.x - uRig.y * v.z, v.y, uRig.y * v.x + uRig.x * v.z); }
-  uniform sampler2D uPoster; uniform float uPosterShift;
-  // at: 0..1 across the screen. Colour with its share of the pixel, not premultiplied.
-  vec4 poster(vec2 at, float blur) {
-    at.y -= uPosterShift;
-    if (uPosterShift >= 1.0 || at.y < 0.0 || at.y > 1.0) return vec4(0.0);
-    vec4 c = textureLod(uPoster, at, blur);
-    return vec4(pow(c.rgb / max(c.a, 0.004), vec3(2.2)), c.a);
-  }
   float panel(vec3 d, vec3 x, vec3 y, vec3 z, vec2 size, float soft) {
     float k = dot(d, z);
     if (k <= 0.02) return 0.0;
@@ -137,13 +128,12 @@ export const studioGlsl = /* glsl */ `
 
 const vertexShader = 'varying vec3 vDir; varying vec2 vUv; uniform mat4 uUnproject; void main() { vUv = uv; vec4 p = uUnproject * vec4(position.xy, 1.0, 1.0); vDir = p.xyz / p.w - cameraPosition; gl_Position = vec4(position.xy, 1.0, 1.0); }'
 
-export function createBackdrop(uniforms) {
+export function createBackdrop(uniforms, cave) {
   const uUnproject = { value: new THREE.Matrix4() }
   const material = new THREE.ShaderMaterial({
-    vertexShader, uniforms: { ...uniforms, uUnproject }, depthTest: false, depthWrite: false, toneMapped: false,
-    fragmentShader: `varying vec3 vDir; varying vec2 vUv; ${studioGlsl} void main() {
-      vec4 name = poster(vUv, 0.0);
-      gl_FragColor = vec4(encode(mix(backdrop(cameraPosition, normalize(vDir)), name.rgb, name.a)), 0.0);
+    vertexShader, uniforms: { ...uniforms, ...cave.uniforms, uUnproject }, depthTest: false, depthWrite: false, toneMapped: false,
+    fragmentShader: `varying vec3 vDir; varying vec2 vUv; ${studioGlsl} ${caveGlsl} void main() {
+      gl_FragColor = vec4(encode(cave(backdrop(cameraPosition, normalize(vDir)), vUv)), 0.0);
     }`,
   })
   const mesh = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), material)

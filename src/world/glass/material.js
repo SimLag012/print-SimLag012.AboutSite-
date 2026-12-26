@@ -67,10 +67,18 @@ const shape = /* glsl */ `
     gap *= 1.0 + 0.25 * open.y * move;
     float rowAt = (row - (ROWS - 1.0) * 0.5) * gap;
     vec3 g[9];
+    // The arrival is seven blades. The first is this whole sheet, and becomes the leaf; the others are the columns of a second one.
+    float cutOut = uForm.x == 0 || uForm.x == 8 ? 1.0 - ease(0.0, 0.85, m) : uForm.y == 0 ? ease(0.15, 1.0, m) : 0.0;
+    bool several = uForm.x == 8;
     for (int i = 0; i < 3; i++) {
       float si = (p.x + (float(i) - 1.0) * e) * k;
       Pose pose = blend(si, aCell);
-      for (int j = 0; j < 3; j++) g[i * 3 + j] = surface(pose, si, rowAt, p.y + (float(j) - 1.0) * e, whole);
+      for (int j = 0; j < 3; j++) {
+        float yi = p.y + (float(j) - 1.0) * e;
+        g[i * 3 + j] = surface(pose, si, rowAt, yi, whole);
+        float along = several ? (si * 0.5 + 0.5) * COLS * 2.0 - col * 2.0 - 1.0 : si;
+        if (cutOut > 0.0) g[i * 3 + j] = mix(g[i * 3 + j], blade(several ? int(col) : 0, along, (rowAt + yi) / 0.45), cutOut);
+      }
     }
     vec3 mx = (g[7] - g[1]) / (2.0 * e), my = (g[5] - g[3]) / (2.0 * e);
     vec3 mxx = (g[7] - 2.0 * g[4] + g[1]) / (e * e), myy = (g[5] - 2.0 * g[4] + g[3]) / (e * e), mxy = (g[8] - g[6] - g[2] + g[0]) / (4.0 * e * e);
@@ -85,6 +93,16 @@ const shape = /* glsl */ `
     vPlan = vec4(p, h, seam.x);
     vSize = vec4(plan.xyz, r);
     vCut = vec4(cWhole > 0.0 ? cWhole + r : r, max(cut.y, r), seam.y, ease(0.2, 1.0, m));
+    float cutting = mix(float(uForm.x == 5), float(uForm.y == 5), vCut.w);
+    if (cutting > 0.0) {
+      mat3 frame;
+      float up;
+      vec3 at = crystal(int(col), vec2((p.x - cx) * COLS / plan.x, (y0 + p.y) / whole), angle, frame, up);
+      vPos = mix(vPos, at, cutting);
+      vMx = mix(mx, frame[0], cutting); vMy = mix(my, frame[1], cutting);
+      vNx *= 1.0 - cutting; vNy *= 1.0 - cutting;
+      vPlan.z = mix(h, (up - 0.5) * plan.z, cutting);
+    }
     vField = vec3(p.x * k, (y0 + p.y) / whole, innerX ? 1.0 - seam.x : innerY ? 1.0 - seam.y : 0.0);
     vCell = vec4(cx, hx, aCell);
     return vPos;
@@ -94,7 +112,7 @@ const shape = /* glsl */ `
 const vertex = `${shape} void main() { gl_Position = projectionMatrix * viewMatrix * vec4(place(), 1.0); }`
 
 const peel = /* glsl */ `
-  uniform sampler2D uFront; uniform vec2 uPixel; uniform float uPeel, uCentre;
+  uniform sampler2D uFront; uniform float uPeel, uCentre;
   float relative() { return distance(cameraPosition, vPos) - uCentre; }
   void cut() {
     if (vField.z > 0.99) discard;
@@ -112,8 +130,9 @@ const fragment = /* glsl */ `
   ${peel}
   ${studioGlsl}
   ${cellGlsl}
-  uniform sampler2D uBehind; uniform mat4 uViewProjection; uniform float uTime, uHover;
+  uniform sampler2D uBehind; uniform mat4 uViewProjection; uniform float uTime, uHover, uEffort;
   uniform sampler2D uShot; uniform vec2 uShotSize;
+  uniform sampler2D uNames;
   uniform vec4 uLook[2]; uniform ivec2 uForm;
   ${skinGlsl}
   const float IOR = 1.5;
@@ -201,13 +220,13 @@ const fragment = /* glsl */ `
     float thin = smoothstep(0.100, 0.055, vSize.z), onEdge = smoothstep(vSize.w * 1.1, vSize.w * 0.5, rim) * thin;
     float core = ridge(plan.z / vSize.z, -0.10, 0.17) * (0.45 + 0.55 * blob(vec2(s, 0.0), vec2(-0.30, 0.0), vec2(0.42, 1.0)));
     vec3 inside = vec3(0.0), at = pos;
-    float plainGlass = mix(float(uForm.x > 5), float(uForm.y > 5), vCut.w);
+    float plainGlass = mix(float(uForm.x == 6 || uForm.x == 7), float(uForm.y == 6 || uForm.y == 7), vCut.w);
     // Three small lamps in the front of every slab: power, then disks that work whenever they have to.
     bool lit = look.z > 0.01 && plan.x < -0.3 * vSize.x;
-    vec3 on = vec3(1.0);
+    vec3 on = vec3(0.25 + 0.75 * uAwake[int(vCell.w)]);
     if (lit) for (int i = 1; i < 3; i++) {
       float id = vCell.w * 3.0 + float(i);
-      on[i] = mix(0.12, 1.0, step(0.45, noise(vec2(uTime * 0.9, id * 7.7))) * step(0.4, hash(vec2(floor(uTime * 11.0), id))));
+      on[i] = max(uAwake[int(vCell.w)], 0.0) * mix(0.12, 1.0, step(0.45, noise(vec2(uTime * 0.9, id * 7.7))) * step(0.4, hash(vec2(floor(uTime * 11.0), id))));
     }
     for (int bounce = 0; bounce < BOUNCES; bounce++) {
       if (uPeel > 0.5 && bounce > 1) break; // seen through other glass
@@ -252,11 +271,6 @@ const fragment = /* glsl */ `
             open = 1.0 - behind.a * ahead;
             seen = behind.rgb * (1.0 - open);
           #endif
-          if (open > 0.01) {
-            vec4 name = poster(screen, frost * 2.8);
-            seen += open * name.a * ahead * name.rgb;
-            open *= 1.0 - name.a * ahead;
-          }
         }
         if (open > 0.01) {
           vec3 room = studio(at, leave, clamp(frost * 0.55 + bend + 0.16 * (1.0 - abs(e.z)) + mix(0.24, 0.20, smoothstep(0.05, 0.1, vSize.z)) * float(bounce), 0.0, 1.0));
@@ -288,30 +302,43 @@ const fragment = /* glsl */ `
     return max(result, 0.0) * (1.0 + 0.05 * uHover);
   }
 
+  // The name of a service, on the front edge of its slab.
+  float engraved() {
+    vec2 at = vec2((vPlan.x / vSize.x + 0.66) / 1.6, vPlan.z / vSize.z + 0.5);
+    if (vPlan.y > -vSize.y * 0.96 || at.x < 0.0 || at.x > 1.0) return 0.0;
+    return texture2D(uNames, vec2(at.x, (vCell.w + clamp(at.y, 0.02, 0.98)) / ROWS)).a;
+  }
+
   // Rims are only a few pixels wide and bend light strongly, so they are shaded several times per pixel.
   void main() {
     cut();
-    vec3 px = dFdx(vPos), py = dFdy(vPos), nx = dFdx(vNormal2), ny = dFdy(vNormal2), lx = dFdx(vPlan.xyz), ly = dFdy(vPlan.xyz);
+    vec3 px = dFdx(vPos), py = dFdy(vPos), normal = normalize(vNormal2), nx = dFdx(vNormal2), ny = dFdy(vNormal2);
+    // The sides of a crystal are flat, so their normal is that of the triangle on the screen.
+    float cutting = mix(float(uForm.x == 5), float(uForm.y == 5), vCut.w);
+    if (cutting > 0.0) { normal = normalize(mix(normal, normalize(cross(px, py)), cutting)); nx *= 1.0 - cutting; ny *= 1.0 - cutting; }
+    vec3 lx = dFdx(vPlan.xyz), ly = dFdy(vPlan.xyz);
     float bend = clamp((length(nx) + length(ny)) * 0.5, 0.0, 0.5);
     float turn = 6.2832 * fract(52.98 * fract(dot(gl_FragCoord.xy, vec2(0.06711, 0.00584))));
     vec3 c = vec3(0.0);
     if (-outline(vPlan.xy) < min(vSize.z, 0.12) * mix(1.3, 1.6, vCut.z)) {
       // Layers behind the front one are seen through glass, so two samples are enough. A clear face needs fewer than a rim.
-      int count = uPeel > 0.5 ? min(2, RIM_SAMPLES) : -outline(vPlan.xy) < vSize.w * 1.5 ? RIM_SAMPLES : (RIM_SAMPLES + 1) / 2;
+      int most = int(ceil(float(RIM_SAMPLES) * uEffort)), count = uPeel > 0.5 ? min(2, most) : -outline(vPlan.xy) < vSize.w * 1.5 ? most : (most + 1) / 2;
       for (int i = 0; i < count; i++) {
         float a = float(i) * 2.39996 + turn, r = 0.55 * sqrt((float(i) + 0.5) / float(count));
         vec2 o = r * vec2(cos(a), sin(a));
-        vec3 one = shade(vPos + px * o.x + py * o.y, vNormal2 + nx * o.x + ny * o.y, vPlan.xyz + lx * o.x + ly * o.y, bend * 0.5);
+        vec3 one = shade(vPos + px * o.x + py * o.y, normal + nx * o.x + ny * o.y, vPlan.xyz + lx * o.x + ly * o.y, bend * 0.5);
         c += one / (1.0 + max(one.r, one.g));
       }
       c /= float(count);
       c /= max(1.0 - max(c.r, c.g), 0.05);
-    } else c = shade(vPos, vNormal2, vPlan.xyz, bend);
+    } else c = shade(vPos, normal, vPlan.xyz, bend);
+    float slab = mix(uLook[0].z, uLook[1].z, vCut.w);
+    if (slab > 0.01) c += vec3(1.0, 0.95, 0.88) * engraved() * slab * (0.20 + 0.76 * max(uAwake[int(vCell.w)], 0.0));
     if (uShotOn > 0.0 && uPeel < 0.5 && vPlan.z > 0.0) {
       // The screenshot lies flat on the pane and skips the tone curve, so its colours stay its own.
       vec2 at = vec2(vPlan.x, vField.y * vSize.y * ROWS), edge = abs(at) - uShotSize, soft = fwidth(at);
       vec2 inside = smoothstep(soft * 0.5, -soft * 0.5, edge);
-      vec3 shot = min(texture2D(uShot, at / uShotSize * 0.5 + 0.5).rgb, 0.985);
+      vec3 shot = min(texture2D(uShot, at / uShotSize * 0.5 + 0.5, -0.7).rgb, 0.985);
       shot = min(shot, 0.72) - 0.28 * log(1.0 - max(shot - 0.72, 0.0) / 0.28);
       c = mix(c, shot, inside.x * inside.y * uShotOn);
     }
@@ -342,6 +369,7 @@ const footprintFragment = /* glsl */ `
     Skin made = skinAt(uForm, vCut.w, vField.xy, vCell, vPlan.xyz, vSize.z);
     float grey = min(made.tint.r, min(made.tint.g, made.tint.b));
     light += (made.tint - grey) * 0.9 + made.glow * 0.6;
+    light *= 1.0 - 0.6 * mix(float(uForm.x == 5), float(uForm.y == 5), vCut.w); // the invitation stands on the light of the crystal
     gl_FragColor = vec4(light * 0.5, 0.5 + 0.2 * (1.0 - turned));
   }
 `

@@ -31,6 +31,24 @@ export function Links({ project, details = false }) {
   )
 }
 
+const QUESTIONS = { why: 'Why I made it', hardest: 'The hardest part', proud: 'What I am proud of' }
+
+/** The owner's own words. Nothing is rendered until they are written in src/data/projects.js. */
+export function Personal({ project }) {
+  const answers = Object.entries(QUESTIONS).filter(([key]) => project.personal[key])
+  if (!answers.length) return null
+  return (
+    <dl className="wrap personal">
+      {answers.map(([key, question]) => (
+        <div key={key}>
+          <dt>{question}</dt>
+          <dd>{project.personal[key]}</dd>
+        </div>
+      ))}
+    </dl>
+  )
+}
+
 export function Meta({ project }) {
   return (
     <div className="meta note">

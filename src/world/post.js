@@ -20,7 +20,7 @@ export function createPost(renderer, { quality, studio }) {
         color *= 1.0 - 0.18 * smoothstep(0.10, 0.55, dot(off, off));
         gl_FragColor = linearToOutputTexel(vec4(color, 1.0));
         float grain = hash(gl_FragCoord.xy + uSeed * 61.0) + hash(gl_FragCoord.yx + 17.0 + uSeed * 37.0) - 1.0;
-        gl_FragColor.rgb += grain * 0.007;
+        gl_FragColor.rgb += grain * 0.004;
       }`,
   })
   const copy = new THREE.ShaderMaterial({ uniforms: { uScene: uniforms.uScene }, depthTest: false, depthWrite: false, toneMapped: false, vertexShader: material.vertexShader,
@@ -30,7 +30,8 @@ export function createPost(renderer, { quality, studio }) {
   return {
     uniforms,
     target,
-    resize() { renderer.getDrawingBufferSize(size); target.setSize(size.x, size.y); return size },
+    // over: how many times larger than the screen the scene is drawn. The final pass averages it.
+    resize(over) { renderer.getDrawingBufferSize(size).multiplyScalar(over).round(); target.setSize(size.x, size.y); return size },
     // Keeps the last frame, for a cross-fade in place of a movement: lower uHold from 1 to 0.
     hold() {
       held ??= new THREE.WebGLRenderTarget(1, 1, { depthBuffer: false })

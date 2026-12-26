@@ -1,4 +1,4 @@
-import { Figure, Links, Meta, Rows } from '../components/ProjectParts'
+import { Figure, Links, Meta, Personal, Rows } from '../components/ProjectParts'
 import { projects } from '../data/projects'
 
 const toRows = (items) => items.map(({ title, name, text }) => [title ?? name, text])
@@ -20,6 +20,8 @@ export default function Project({ project }) {
       </header>
 
       {project.image && <div className="wrap plate"><Figure project={project} /></div>}
+
+      <Personal project={project} />
 
       <div className="wrap project-body">
         <section className="split">

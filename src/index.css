@@ -10,11 +10,11 @@
 }
 
 [data-room] { color-scheme: light; --page: #cbcacd; --ink: #121016; --muted: #3a3841; --accent: #5a34b8; }
-[data-room='afterfire'] { color-scheme: dark; --page: #40271d; --ink: #fbeee6; --muted: #dcbfae; --accent: #ff8b4a; }
+[data-room='afterfire'] { color-scheme: dark; --page: #37372a; --ink: #f8f4e8; --muted: #d2ccb6; --accent: #ffa45c; }
 [data-room='metashape'] { --page: #e0d3cd; --ink: #26110e; --muted: #5b3b33; --accent: #b8405a; }
 [data-room='homelab'] { color-scheme: dark; --page: #232730; --ink: #eef1f5; --muted: #b3bcc7; --accent: #f2b14c; }
 [data-room='urban-analyzer'] { --page: #aebdd0; --ink: #0b1822; --muted: #263849; --accent: #0d5593; }
-[data-room='stoneks'] { color-scheme: dark; --page: #38252f; --ink: #f4ebf8; --muted: #c5b2d1; --accent: #e39a68; }
+[data-room='stoneks'] { color-scheme: dark; --page: #17222d; --ink: #eef5fa; --muted: #b9c9d6; --accent: #f0914a; }
 [data-room='about'] { --page: #d9d8db; }
 [data-room='contact'] { --page: #e2b094; --ink: #2a0f08; --muted: #512616; --accent: #a3330d; }
 
@@ -24,7 +24,7 @@
   --body: 1rem;
   --lead: clamp(1.125rem, 1.05rem + 0.4vw, 1.4375rem);
   --poster: min(13.6vw, 44svh);
-  --huge: clamp(3.25rem, min(10.8vw, 24svh), 14rem);
+  --huge: clamp(3.25rem, min(8.4vw, 19svh), 12rem);
   --firm: 520;
 
   --gutter: clamp(1.25rem, 3vw, 3.5rem);
@@ -81,7 +81,7 @@ a:hover { text-decoration-color: currentColor; }
 [data-room='metashape'] :is(h1, h3) { font-weight: 420; }
 [data-room='homelab'] :is(h1, h3) { font-weight: 260; }
 [data-room='urban-analyzer'] :is(h1, h3) { font-weight: 520; }
-[data-room='stoneks'] :is(h1, h3) { font-weight: 860; }
+[data-room='stoneks'] :is(h1, h3) { font-weight: 860; color: var(--accent); }
 
 /* Header */
 .site-header { position: absolute; z-index: 4; inset: 0 0 auto; }
@@ -94,13 +94,35 @@ a:hover { text-decoration-color: currentColor; }
 /* Home */
 .intro, .work, .contact { position: relative; isolation: isolate; }
 .still { position: absolute; z-index: -1; inset: 0 0 auto; width: 100%; height: min(100%, 100svh); object-fit: cover; mask-image: linear-gradient(#000 72%, transparent); }
-/* The name starts where the lower lobe of the ribbon ends, so the glass covers its top edge at any window shape. */
+/* The name crosses the lower part of the blades and leaves their opening free, at any window shape. */
 .intro .pane, .scene .intro .pane { display: grid; grid-template-rows: auto 1fr; gap: 1.5rem; min-height: 100svh; padding-block: 51svh 2.5rem; }
 .intro .text { align-self: end; max-width: 27rem; }
 
 .work .pane { display: grid; align-content: end; gap: 1.5rem var(--gutter); padding-block: var(--space); }
 .work .still { height: 74svh; }
 :root:not(.scene) .work:has(.still) .pane { padding-top: 56svh; }
+/* The controls need the glass; the still page tells the same with pictures and text. */
+.play, .view, .scene .told { display: none; }
+.told { display: grid; gap: 1rem; align-content: start; }
+.told .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+.told figcaption { margin-top: 0.4rem; }
+
+/* The two charts share one drawing style. */
+.year { position: relative; }
+.year svg { display: block; width: 100%; height: var(--chart, 6rem); overflow: visible; }
+.year path { fill: none; stroke: var(--muted); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+.year .usual { opacity: 0.55; }
+.year .value { stroke: var(--accent); stroke-width: 3; stroke-linejoin: round; }
+.year .now { stroke: var(--ink); stroke-width: 2; }
+/* The sentence with the figures is also the legend of the chart. */
+.legend::before { content: ''; display: inline-block; width: 1.1em; height: 3px; margin-right: 0.35em; vertical-align: middle; background: var(--accent); }
+.legend.usual::before { height: 2px; background: var(--muted); }
+
+/* The owner's own words */
+.personal { display: grid; gap: clamp(2rem, 4vw, 4rem); padding-bottom: var(--space); }
+.personal dt { color: var(--muted); font-size: var(--note); }
+.personal dd { max-width: 24em; margin-top: 0.4rem; font-size: clamp(1.375rem, 1.1rem + 1.2vw, 2.25rem); font-weight: 300; line-height: 1.25; letter-spacing: -0.015em; text-wrap: pretty; }
+
 .meta { text-wrap: balance; }
 .meta p + p { margin-top: 0.2em; }
 
@@ -132,18 +154,18 @@ a:hover { text-decoration-color: currentColor; }
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 @media (max-width: 47.99rem) {
-  :root { --poster: min(26.5vw, 24svh); --huge: min(15.5vw, 7rem); }
+  :root { --poster: min(26.5vw, 24svh); --huge: min(13.2vw, 7rem); }
   .intro h1 span { display: block; }
   .work .still { height: 52svh; }
   :root:not(.scene) .work:has(.still) .pane { padding-top: 43svh; }
 }
 @media (min-width: 48rem) {
   .work .pane, .about .pane, .project-header { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); }
-  .work h3, .about h2, .project-header :is(h1, .back) { grid-column: 1 / -1; }
-  .work .text, .project-header .text { max-width: 36rem; }
-  .pictured .pane { grid-template-rows: auto auto 1fr; }
-  .pictured :is(.meta, .text) { grid-column: 1; }
-  .pictured .figure { grid-area: 2 / 2 / 4 / 3; }
+  .work .head, .about h2, .project-header :is(h1, .back) { grid-column: 1 / -1; }
+  .project-header .text { max-width: 36rem; }
+  .work :is(.lead, .foot) { grid-column: 1; }
+  .work :is(.told, .figure) { grid-column: 2; }
+  .work .told { grid-row: 2 / span 3; }
   .rows > div, .split { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); }
   .facts .pane { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
@@ -164,15 +186,14 @@ a:hover { text-decoration-color: currentColor; }
 .scene { --header: 4rem; scrollbar-gutter: stable; scrollbar-color: var(--muted) var(--page); transition: background-color 0.4s; }
 .scene .site-header, .scene main, .scene .contact { pointer-events: none; }
 .scene main, .scene .contact { position: relative; z-index: 2; overflow-x: clip; }
-.scene :is(.pane .text, .intro h1 span, .home h3 a, .about .prose, .facts dl, .contact a, .site-header a, .project) { pointer-events: auto; }
+.scene :is(.pane .text, .work .lead, .work .foot, .play, .cue, .home h3 a, .about .prose, .facts dl, .contact a, .site-header a, .project) { pointer-events: auto; }
 .scene .still, .scene .work .figure { display: none; }
 .scene .wrap { max-width: none; }
 
-.world { position: fixed; inset: 0; width: 100%; height: 100%; opacity: 0; }
+.world { touch-action: pan-y pinch-zoom; position: fixed; inset: 0; width: 100%; height: 100%; opacity: 0; }
 .world.visible { opacity: 1; transition: opacity 1s ease-out; }
 
 /* The world draws the name behind the glass. The h1 keeps its place for selection and screen readers. */
-.poster .world.visible ~ main .intro h1 { color: transparent; transition: color 1s ease-out; }
 
 /* Between two rooms the header fades with the text, so nothing has to be read over a half-changed colour. */
 .scene .site-header { position: fixed; opacity: var(--rest, 1); }
@@ -185,12 +206,21 @@ a:hover { text-decoration-color: currentColor; }
 .scene [data-range], .scene #work { scroll-margin-top: calc((100svh - var(--pace, 185svh)) / 2); }
 .scene .intro { --pace: 200svh; }
 .scene .contact { --pace: 150svh; }
-.scene .pane { position: sticky; top: 0; min-height: 100svh; padding-block: calc(var(--header) + 1rem) 2rem; opacity: var(--presence, 1); }
+/* The fire and the light of the crystal take their time. */
+.scene #afterfire { --pace: 270svh; }
+.scene #stoneks { --pace: 210svh; }
+.scene .pane { position: sticky; top: calc(-1 * var(--over, 0px)); min-height: 100svh; padding-block: calc(var(--header) + 1rem) 2rem; opacity: var(--presence, 1); }
 
-.scene .work .pane { grid-template: auto auto 1fr auto / minmax(0, 1fr); gap: 0; align-content: stretch; }
-.scene .work h3 { grid-area: 1 / 1; }
-.scene .work .meta { grid-area: 2 / 1; margin-top: 1rem; }
-.scene .work .text { grid-area: 4 / 1; }
+.scene .view { display: grid; place-items: end center; pointer-events: none; }
+.scene .play { display: grid; gap: 0.6rem; }
+.scene .work .pane { grid-template: auto minmax(11rem, 1fr) auto auto auto / minmax(0, 1fr); gap: 0.75rem; align-content: stretch; }
+.scene .work .head { display: grid; gap: 0.6rem; }
+.scene .work h3 { order: -1; }
+.scene .work .view { grid-row: 2; }
+.scene .work .lead { grid-row: 3; font-size: 1.125rem; }
+.scene .work .play { grid-row: 4; }
+.scene .work .foot { grid-row: 5; }
+.scene .work .links { margin-top: 0.5rem; }
 .scene .about .pane, .scene .facts .pane { align-content: center; }
 .scene .about .portrait { width: 8rem; }
 .scene .about .prose { font-size: 1.0625rem; line-height: 1.5; }
@@ -208,6 +238,108 @@ a:hover { text-decoration-color: currentColor; }
 .stops a:is(:hover, :focus-visible) span { opacity: 1; }
 .scene[data-tone='light'] .stops span { color: #fff; }
 .scene[data-tone='dark'] .stops span { color: #000; }
+
+/* ------------------------------------------------------------------ Playing */
+
+/* The invitation: a ring that breathes next to a few words. It steps back once the visitor has started. */
+.cue { display: inline-flex; align-items: center; gap: 0.6rem; min-height: 2.75rem; padding: 0.4rem 0.8rem; border: 0; background: none; color: var(--ink); font: inherit; font-weight: var(--firm); cursor: pointer; transition: opacity 0.8s; }
+.cue::before { content: ''; width: 0.8rem; height: 0.8rem; border: 2px solid var(--accent); border-radius: 50%; }
+.cue:hover { text-decoration: underline; text-decoration-color: var(--accent); text-decoration-thickness: 2px; text-underline-offset: 0.3em; }
+.cue.quiet { font-weight: 340; }
+.cue.gone { opacity: 0; }
+
+.scene input[type='range'] { appearance: none; margin: 0; background: none; cursor: grab; touch-action: pan-y; }
+.scene input[type='range']:active { cursor: grabbing; }
+.scene input[type='range']:disabled { cursor: default; }
+.scene input[type='range']::-webkit-slider-thumb { appearance: none; width: 1.375rem; height: 1.375rem; border: 2px solid var(--page); border-radius: 50%; background: var(--ink); }
+.scene input[type='range']::-moz-range-thumb { box-sizing: border-box; width: 1.375rem; height: 1.375rem; border: 2px solid var(--page); border-radius: 50%; background: var(--ink); }
+
+/* The slider of a chart lies on the chart: its thumb is the end of the line that marks the day. */
+.year input { position: absolute; inset: 0 -0.6875rem; width: calc(100% + 1.375rem); height: 100%; }
+.year input::-webkit-slider-runnable-track { height: 100%; }
+.year input::-webkit-slider-thumb { margin-top: calc(var(--chart, 6rem) - 0.6875rem); }
+.year input::-moz-range-thumb { transform: translateY(calc(var(--chart, 6rem) / 2)); }
+
+.map { position: relative; overflow: hidden; aspect-ratio: 840 / 566; max-height: 32svh; width: 100%; background: #26231e; --shown: 100%; }
+.map img, .map svg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.map .after { position: absolute; inset: 0; clip-path: inset(0 0 0 var(--shown)); transition: clip-path 0.12s linear; }
+.lit .map { --shown: var(--cut); }
+.lit:not(.done) .map .after { transition: clip-path 4.4s cubic-bezier(0.5, 0, 0.6, 1); }
+.map .after img { opacity: 0; transition: opacity 0.5s; }
+.map .after .shown { opacity: 1; }
+.map .cells { opacity: 0.72; animation: appear 0.8s; }
+.map image { image-rendering: pixelated; }
+.map path { fill: none; stroke: #ffb071; stroke-width: 2.5; vector-effect: non-scaling-stroke; opacity: 0; transition: opacity 1s; }
+.lit .map path { opacity: 1; }
+.map .tag { position: absolute; top: 0; left: 0; padding: 0.2rem 0.55rem; background: #100c0a; color: #fff; font-size: var(--note); }
+.map .tag.right { right: 0; left: auto; opacity: 0; transition: opacity 0.6s; }
+.lit .map .tag.right { opacity: 1; }
+.map .handle { position: absolute; top: 0; bottom: 0; left: var(--shown); width: 2px; margin-left: -1px; background: #fff; pointer-events: none; opacity: 0; }
+.map .handle::after { content: ''; position: absolute; top: 50%; left: 50%; width: 1.75rem; height: 1.75rem; margin: -0.875rem; border: 2px solid #fff; border-radius: 50%; background: #100c0a; }
+.done .map .handle { opacity: 1; }
+.scene .map .divider { position: absolute; z-index: 1; inset: 0 -0.6875rem; width: calc(100% + 1.375rem); height: 100%; opacity: 0; }
+.map:has(.divider:focus-visible) { outline: 2px solid var(--ink); outline-offset: 3px; }
+
+.fire .story { min-height: 3em; }
+.fire .year { --chart: 4.5rem; opacity: 0.35; transition: opacity 1s; }
+.fire.done .year { opacity: 1; }
+.fire .year .now { opacity: 0; }
+.fire.done .year .now { opacity: 1; }
+.fire .year input { left: calc(var(--from) - 0.6875rem); width: calc(100% - var(--from) + 1.375rem); }
+.fire:not(.done) .year input { visibility: hidden; }
+
+.readout { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 1.5rem; }
+.readout b { font-size: clamp(1.75rem, 1.4rem + 1.2vw, 2.75rem); font-weight: 420; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+.readout span:first-child { min-width: 7.5rem; }
+.forecast .year { --chart: clamp(5rem, 17svh, 10rem); }
+.dial { display: grid; gap: 0.2rem; margin-top: 0.6rem; }
+.scene .dial input { width: 100%; height: 2rem; }
+.scene .dial input::-webkit-slider-runnable-track { height: 2px; background: var(--ink); }
+.scene .dial input::-moz-range-track { height: 2px; background: var(--ink); }
+.scene .dial input::-webkit-slider-thumb { margin-top: calc(1px - 0.6875rem); }
+
+.scene .services { gap: 0; }
+.services li { border-top: 1px solid var(--line); }
+.services button { position: relative; display: grid; width: 100%; padding: 0.55rem 0 0.6rem 1.5rem; border: 0; background: none; color: inherit; font: inherit; line-height: 1.35; text-align: left; cursor: pointer; }
+.services button::before { content: ''; position: absolute; top: 1.05rem; left: 0.15rem; width: 0.55rem; height: 0.55rem; border-radius: 50%; box-shadow: inset 0 0 0 2px var(--muted); transition: background 0.5s, box-shadow 0.5s; }
+.services .awake button::before { background: #5be38a; box-shadow: 0 0 0.7rem #5be38a; }
+.services .planned button::before { border-radius: 0; box-shadow: none; outline: 1px dashed var(--muted); }
+.services b { font-weight: var(--firm); }
+.services span { color: var(--muted); }
+.services .open b { text-decoration: underline; text-decoration-color: var(--accent); text-decoration-thickness: 2px; text-underline-offset: 0.3em; }
+
+.channels { display: flex; gap: 1.25rem; margin: 0; padding: 0; border: 0; }
+.channels label { position: relative; cursor: pointer; }
+.channels input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+.channels span { display: block; padding-block: 0.35rem; border-bottom: 3px solid transparent; }
+.channels input:checked + span { border-color: var(--accent); font-weight: var(--firm); }
+.channels input:focus-visible + span { outline: 2px solid var(--ink); outline-offset: 3px; }
+.message { display: grid; grid-template-columns: 1fr auto; background: #fff; color: #0b1822; }
+.message textarea { min-width: 0; padding: 0.7rem 0.8rem; border: 0; background: none; color: inherit; font: inherit; line-height: 1.4; resize: none; }
+.message button { min-width: 5rem; border: 0; background: #0b1822; color: #fff; font: inherit; font-weight: var(--firm); cursor: pointer; }
+.message button:disabled { background: #4a5a68; cursor: default; }
+.read { min-height: 9.2rem; }
+.read > div { display: grid; grid-template-columns: 7rem 1fr; gap: 0.75rem; padding-block: 0.35rem; border-top: 1px solid var(--line); line-height: 1.4; animation: appear 0.5s backwards; }
+.read > div:nth-child(3) { animation-delay: 0.35s; }
+.read > div:nth-child(4) { animation-delay: 0.7s; }
+.read dt { font-weight: var(--firm); }
+@keyframes appear { from { opacity: 0; } }
+
+/* The person of MetaShape: a forecast of a year, or measures to try. */
+.figure-of { display: grid; gap: 0.9rem; }
+.figure-of output { font-weight: var(--firm); }
+
+/* The timing minigame, as in the game. */
+.timing { position: relative; height: 1.5rem; background: color-mix(in srgb, #000 55%, transparent); transition: opacity 1.2s; }
+.timing::before { content: ''; position: absolute; inset: 0 calc((1 - min(var(--zone), 1)) * 50%); background: var(--accent); transition: inset 0.3s; }
+.timing i { position: absolute; top: -0.3rem; bottom: -0.3rem; left: 50%; width: 4px; margin-left: -2px; background: #fff; outline: 1px solid #000; }
+.timing.over { opacity: 0; }
+.scene .mine { gap: 1rem; min-height: 9rem; align-content: start; }
+.mine .story { min-height: 4.5em; }
+.places { display: flex; flex-wrap: wrap; gap: 0 1.25rem; animation: appear 1.2s; }
+.places button { min-height: 2.75rem; padding: 0; border: 0; border-bottom: 3px solid transparent; background: none; color: inherit; font: inherit; cursor: pointer; }
+.places button[aria-pressed='true'] { border-color: var(--accent); font-weight: var(--firm); }
+.visit { max-width: 26em; }
 
 /* An open project covers the page underneath, which keeps its scroll position. */
 .project-open { overflow: hidden; }
@@ -236,9 +368,39 @@ a:hover { text-decoration-color: currentColor; }
   .scene .about .portrait { width: 5.5rem; }
   .scene .about .prose { grid-column: 1 / -1; }
 }
+@media (max-width: 63.99rem) {
+  /* The rows of skills need the whole screen, so the glass waits outside. */
+  .scene .facts .view { display: none; }
+  .scene .about .view { grid-area: 1 / 1 / 2 / -1; min-height: 12rem; }
+}
 @media (max-width: 34rem) {
   .scene { --header: 5.25rem; }
-  .scene .work .text .lead { font-size: 1.0625rem; }
+  .scene .work .pane { gap: 0.6rem; font-size: 0.9375rem; }
+  .scene .work .lead { font-size: 1rem; }
+  .scene .work .meta p + p, .scene .work:not(#stoneks) .foot > p { display: none; }
+  .scene .work .links { gap: 0.25rem 1.25rem; margin: 0; }
+  .scene .play { gap: 0.5rem; }
+  .map { max-height: 17svh; }
+  .scene .fire .year { --chart: 2.75rem; }
+  .play .note { font-size: 0.75rem; line-height: 1.35; }
+  .message textarea { height: 5.4rem; }
+  .scene .work .links { font-size: 0.875rem; }
+  .readout { gap: 0 1rem; }
+  .readout b { font-size: 1.5rem; }
+  .readout span:first-child { min-width: 5.5rem; }
+  .forecast .year { --chart: 9svh; }
+  /* A standing person needs all the height there is. */
+  .scene #metashape .view { place-items: center start; }
+  .scene #metashape .cue { padding-left: 0; }
+  .dial { margin: 0; }
+  .read { min-height: 7.6rem; }
+  .read > div { grid-template-columns: 6rem 1fr; padding-block: 0.2rem; }
+  /* Two columns of names. The line about the open one has its own place below, so nothing moves. */
+  .scene .services { position: relative; grid-template-columns: auto auto; padding-bottom: 3rem; }
+  .services button { position: static; grid-template-columns: auto 1fr; gap: 0.6rem; padding: 0.6rem 0; }
+  .services button::before { position: static; align-self: center; }
+  .services span { display: none; }
+  .services .open span { display: block; position: absolute; bottom: 0.25rem; left: 0; min-height: 2.7em; }
 }
 @media (min-width: 64rem) {
   .scene .project { left: auto; width: 608px; } /* PANEL in src/world/camera.js */
@@ -247,20 +409,44 @@ a:hover { text-decoration-color: currentColor; }
   .world.visible ~ main .plate:not(:has(figcaption)) { padding: 0; }
 }
 @media (min-width: 64rem), (min-width: 48rem) and (max-height: 34rem) {
-  .scene .work .pane { grid-template: 1fr auto / minmax(0, 1fr) 19.5rem; gap: 1.5rem; }
-  .scene .work h3 { grid-area: 2 / 1 / 3 / 3; }
-  .scene .work .meta { grid-area: 1 / 1; align-self: end; max-width: 15rem; }
-  .scene .work .text { grid-area: 1 / 2; align-self: end; padding-right: 2rem; }
-  .scene .work:nth-of-type(even) .pane { grid-template-columns: 18rem minmax(0, 1fr); }
-  .scene .work:nth-of-type(even) h3 { justify-self: end; }
-  .scene .work:nth-of-type(even) .text { grid-area: 1 / 1; padding: 0; }
-  .scene .work:nth-of-type(even) .meta { grid-area: 1 / 2; justify-self: end; padding-right: 2rem; text-align: right; }
+  /* Glass and title on one side, everything to read and to play with on the other. The sides alternate. */
+  .scene .work .pane { grid-template: minmax(0, 1fr) auto auto auto minmax(0, 0.35fr) / minmax(0, 1fr) clamp(20rem, 33vw, 38rem); gap: 0.9rem clamp(2rem, 4vw, 5rem); padding-right: 2rem; }
+  .scene .work .view { grid-area: 1 / 1 / 6 / 2; margin-bottom: calc(var(--huge) + 4rem); }
+  .scene .work .head { grid-area: 1 / 1 / 6 / 2; align-self: end; }
+  .scene .work h3 { order: 0; white-space: nowrap; }
+  .scene .work .lead { grid-area: 2 / 2; font-size: var(--lead); }
+  .scene .work .play { grid-area: 3 / 2; }
+  .scene .work .foot { grid-area: 4 / 2; }
+  .scene .work:nth-of-type(even) .pane { grid-template-columns: clamp(20rem, 33vw, 38rem) minmax(0, 1fr); padding-right: 0; }
+  .scene .work:nth-of-type(even) :is(.view, .head) { grid-column: 2; }
+  .scene .work:nth-of-type(even) :is(.lead, .play, .foot) { grid-column: 1; }
+  .scene .work:nth-of-type(even) .head { justify-items: end; padding-right: 2rem; text-align: right; }
+  .scene :is(.about, .facts) .view { position: absolute; inset: 16svh 5rem 16svh max(42%, 33rem); }
   .scene .about .pane { grid-template-columns: minmax(0, 21rem); }
   .scene .about .portrait { grid-row: 1; }
   .scene .facts .pane { grid-template-columns: minmax(0, 27rem); gap: 2rem; }
   .scene .facts .rows > div { grid-template-columns: 8.5rem minmax(0, 1fr); padding-block: 0.5rem; }
 }
 
+@media (max-width: 34rem) and (max-height: 46rem) {
+  .scene { --header: 3rem; }
+  .scene .site-name { display: none; }
+  .scene .work .pane { grid-template-rows: auto minmax(8.5rem, 1fr) auto auto auto; gap: 0.4rem; padding-bottom: 1rem; }
+  .scene .work .head { gap: 0.2rem; }
+  .scene .work .lead { font-size: 0.9375rem; }
+  .scene .facts .pane { gap: 1.25rem; font-size: 0.875rem; }
+  .scene .facts h3 { margin-bottom: 0.4rem; }
+  .scene .facts .rows > div { padding-block: 0.3rem; }
+}
+@media (min-width: 64rem) and (max-height: 50rem) {
+  .scene .work .pane { padding-top: 3.5rem; gap: 0.6rem clamp(2rem, 4vw, 5rem); }
+  .scene .work:not(#stoneks) .foot > p { display: none; }
+  .scene .work .lead { font-size: 1.0625rem; }
+  .scene .play { gap: 0.4rem; }
+  .fire .year { --chart: 3.25rem; }
+  .services button { padding-block: 0.3rem; }
+  .services button::before { top: 0.8rem; }
+}
 @media (max-height: 34rem) and (min-width: 48rem) {
   :root { --poster: min(13.6vw, 24svh); --huge: min(10.8vw, 20svh); }
   .intro .pane, .scene .intro .pane { gap: 0.75rem; padding-block: 46svh 1rem; }
@@ -274,11 +460,21 @@ a:hover { text-decoration-color: currentColor; }
   .scene .facts .pane { grid-template-columns: repeat(2, minmax(0, 1fr)); font-size: 0.875rem; }
   .scene .facts .rows > div { grid-template-columns: 7rem minmax(0, 1fr); padding-block: 0.25rem; }
 }
+@media (max-width: 34rem) and (max-height: 46rem), (max-height: 34rem) and (min-width: 48rem) {
+  /* The credit of the cave has to fit too. */
+  .scene #stoneks .text .lead, .scene #stoneks .lead, .scene #stoneks .story { font-size: 0.8125rem; line-height: 1.4; }
+  .scene .mine .story { min-height: 0; }
+  .scene .places { gap: 0 0.9rem; font-size: 0.8125rem; }
+}
 
 @media (prefers-reduced-motion: no-preference) {
   /* MetaShape slims and fills, like its glass. */
   .scene .work[data-room='metashape'] h3 { animation: breathe 9s ease-in-out infinite; }
+  .timing i { animation: sweep 1.15s ease-in-out infinite alternate; }
+  .cue:not(.quiet)::before { animation: invite 2.4s ease-out infinite; }
 }
+@keyframes sweep { from { left: 0; } to { left: 100%; } }
+@keyframes invite { from { box-shadow: 0 0 0 0 var(--accent); } 70%, to { box-shadow: 0 0 0 0.9rem transparent; } }
 @keyframes breathe { 50% { font-weight: 700; } }
 
 @media (forced-colors: active) {

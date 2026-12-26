@@ -1,8 +1,13 @@
 // Projects in display order. `summary` says what it does in at most 120 characters, `part` says what I did.
+// `personal` holds the owner's own words: why it exists, the hardest part, what they are proud of. Empty ones are not shown.
 // `links` lists only pages that a visitor can open without an account.
 import afterfireImage from '../assets/projects/afterfire.webp';
 import homelabImage from '../assets/projects/homelab.webp';
 import metashapeImage from '../assets/projects/metashape.webp';
+import stoneksImage from '../assets/projects/stoneks.webp';
+
+// Shown at the stop, next to the cave, and on the project page. Nicknames only.
+export const STONEKS_CREDIT = 'GoldenAlex made most of the map and the graphics, Aletisk the small details, such as chairs and props.'
 
 export const projects = [
   {
@@ -13,6 +18,7 @@ export const projects = [
     summary: 'Uses NASA satellite data to show where a wildfire burned, and what the vegetation did next.',
     part: 'I worked on the backend, the satellite data analysis and the fire explorer.',
     role: 'I was on the team Ash Happens and I am its main contributor by number of commits. I worked on the FastAPI backend, the satellite data analysis and the fire explorer.',
+    personal: { why: '', hardest: '', proud: '' },
     tech: ['Python', 'FastAPI', 'React', 'TypeScript', 'Leaflet', 'PostGIS', 'Docker'],
     links: [
       { label: 'Live demo', href: 'https://afterfire-public-demo.vercel.app', type: 'demo' },
@@ -51,10 +57,11 @@ export const projects = [
     kind: 'Desktop app, in development',
     year: '2026',
     summary: 'A desktop app for learning how diet and activity could change body weight, day by day.',
-    part: 'I own the project and I am its main contributor. Other people worked on the code too.',
-    role: 'I own the project and I am its main contributor by number of commits. Other people worked on the code too.',
+    part: 'I designed and built it on my own.',
+    role: 'I designed and built it on my own.',
+    personal: { why: '', hardest: '', proud: '' },
     tech: ['Python', 'PySide6', 'SQLite', 'Ollama', 'Google Gemini'],
-    links: [],
+    links: [{ label: 'Project page', href: 'https://metashape-simulator.vercel.app', type: 'page' }],
     image: {
       src: metashapeImage,
       alt: 'MetaShape forecast for an invented profile, with weight, fat mass and lean mass charts over 120 days.',
@@ -88,6 +95,7 @@ export const projects = [
     summary: 'A Debian server at home that runs my own services and connects my hardware projects.',
     part: 'It runs my media, task and password services. Ad blocking for the whole network is planned.',
     role: 'It is my server and I run it. The project is ongoing.',
+    personal: { why: '', hardest: '', proud: '' },
     tech: ['Debian', 'Docker', 'Linux', 'Raspberry Pi', 'ESP32'],
     links: [],
     image: {
@@ -122,6 +130,7 @@ export const projects = [
     summary: 'A prototype that maps Catania’s city data and uses AI to sort reports from residents.',
     part: 'I built the reports side: I connected the channels outside the app to the backend.',
     role: 'I was a junior developer in the eight-person team Richard Feynman. I built the reports side: I took the channels outside the app, such as Telegram, and integrated them into the backend.',
+    personal: { why: '', hardest: '', proud: '' },
     tech: ['Python', 'FastAPI', 'SvelteKit', 'PostGIS', 'Google Gemini', 'Docker'],
     links: [
       {
@@ -151,20 +160,31 @@ export const projects = [
   },
   {
     slug: 'stoneks',
-    title: 'Stoneks',
-    kind: 'Roblox game',
-    year: '',
-    summary: 'A multiplayer mining game on Roblox. Collect ores, sell them, upgrade your tools, go again.',
-    part: 'I own the game and write the server side in Luau.',
-    role: 'Owner and backend developer.',
+    title: 'STONEK’S',
+    kind: 'Roblox game, alpha',
+    year: 'started around 2025',
+    summary: 'An unfinished Roblox alpha about mining. Break rocks with a timing minigame, find minerals with mutations, sell, upgrade.',
+    part: 'I wrote all the code, in Luau.',
+    role: `I wrote all the code, in Luau. ${STONEKS_CREDIT}`,
+    personal: { why: '', hardest: '', proud: '' },
     tech: ['Luau', 'Roblox'],
     links: [],
-    image: null,
+    image: {
+      src: stoneksImage,
+      alt: 'The market of STONEK’S from above: striped stalls and a fire at the bottom of a grey brick cave, with a lake behind them.',
+      width: 1600,
+      height: 1000,
+    },
     details: {
       overview: [
-        'Stoneks is set in an underground mine. I own the game and write its server-side code in Luau. There is no public link at the moment, so you will have to take my word for it.',
+        'STONEK’S is set in a huge cave built from bricks. It is an unfinished alpha, and there is no public link at the moment.',
       ],
-      highlights: [],
+      highlights: [
+        { title: 'Mining', text: 'A small timing minigame decides whether the stone breaks.' },
+        { title: 'Minerals', text: 'They come with rarities and mutations.' },
+        { title: 'Selling', text: 'The pawn shop buys what you find, and better pickaxes cost money.' },
+        { title: 'Quests', text: 'Characters in the cave hand out small quests.' },
+      ],
       stack: [],
     },
   },

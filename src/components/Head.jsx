@@ -13,10 +13,10 @@ export default function Head({ path, title, description, noindex }) {
       <meta property="og:title" content={title} />
       <meta property="og:description" content={description} />
       <meta property="og:url" content={ORIGIN + path} />
-      <meta property="og:image" content={`${ORIGIN}/og.png`} />
+      <meta property="og:image" content={`${ORIGIN}/og.jpg`} />
       <meta property="og:image:width" content="1200" />
       <meta property="og:image:height" content="630" />
-      <meta property="og:image:alt" content={`${SITE.name}, ${SITE.role}. A twisted ribbon of coloured glass.`} />
+      <meta property="og:image:alt" content={`${SITE.name}, ${SITE.role}. Seven blades of coloured glass around an opening.`} />
       <meta name="twitter:card" content="summary_large_image" />
     </>
   )

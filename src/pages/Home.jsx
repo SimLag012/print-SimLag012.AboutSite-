@@ -2,25 +2,29 @@ import avatar from '../assets/profile_avatar.webp'
 import { Figure, Links, Meta, Rows, Still } from '../components/ProjectParts'
 import { projects } from '../data/projects'
 import { ABOUT, AWARDS, SITE, SKILLS } from '../data/site'
+import Play from '../play'
 
 // data-range is where a section starts on the camera path, from 0 to 1. data-room picks its colours.
 const WORK = { from: 0.18, length: 0.57 }
 
 function Work({ project, index }) {
-  const { slug, title, summary, part, image } = project
+  const { slug, title, summary, part } = project
   return (
     <article
       id={slug}
-      className={image ? 'work pictured' : 'work'}
+      className="work"
       data-room={slug}
       data-range={WORK.from + (index / projects.length) * WORK.length}
     >
       <Still room={slug} />
       <div className="wrap pane">
-        <h3><a href={`/work/${slug}`}>{title}</a></h3>
-        <Meta project={project} />
-        <div className="text">
-          <p className="lead">{summary}</p>
+        <div className="head">
+          <Meta project={project} />
+          <h3><a href={`/work/${slug}`}>{title}</a></h3>
+        </div>
+        <p className="lead">{summary}</p>
+        <Play slug={slug} />
+        <div className="foot">
           <p>{part}</p>
           <Links project={project} details />
         </div>
@@ -56,6 +60,7 @@ export default function Home({ inert }) {
           <div className="prose lead">
             {ABOUT.map((text) => <p key={text}>{text}</p>)}
           </div>
+          <div className="view" />
         </div>
       </section>
 
@@ -69,6 +74,7 @@ export default function Home({ inert }) {
             <h3>Awards</h3>
             <Rows items={AWARDS.map(({ title, detail, date }) => [date, title, detail])} />
           </div>
+          <div className="view" />
         </div>
       </section>
     </div>

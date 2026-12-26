@@ -4,9 +4,10 @@ import * as THREE from 'three'
 import { COLS, ROWS } from './forms.js'
 
 const RIM = [-90, -62, -36, -14, 14, 36, 62, 90].map((a) => a * Math.PI / 180)
-const DETAIL = { high: [18, 10], medium: [12, 7], low: [8, 7] }
+const DETAIL = { high: [14, 8], medium: [12, 7], low: [8, 7] }
 
-export function createCellGeometry(quality) {
+/** first: the column to start with. */
+export function createCellGeometry(quality, first = 0) {
   const [nx, ny] = DETAIL[quality]
   const grid = [], index = []
   const s = (i) => i / nx * 2 - 1, t = (j) => -Math.cos(j / ny * Math.PI)
@@ -26,9 +27,10 @@ export function createCellGeometry(quality) {
   patch(nx, last, (i, k) => [s(i), 1, 2, RIM[k]], true)
   patch(nx, last, (i, k) => [s(i), -1, 2, RIM[k]], false)
   const geometry = new THREE.InstancedBufferGeometry()
-  geometry.instanceCount = ROWS * COLS
+  const cells = Array.from({ length: ROWS * COLS }, (_, i) => [i % COLS, Math.floor(i / COLS)]).filter(([column]) => column >= first)
+  geometry.instanceCount = cells.length
   geometry.setIndex(index)
   geometry.setAttribute('aGrid', new THREE.Float32BufferAttribute(grid, 4))
-  geometry.setAttribute('aCell', new THREE.InstancedBufferAttribute(Float32Array.from({ length: ROWS * COLS * 2 }, (_, i) => (i % 2 ? Math.floor(i / 2 / COLS) : (i / 2) % COLS)), 2))
+  geometry.setAttribute('aCell', new THREE.InstancedBufferAttribute(new Float32Array(cells.flat()), 2))
   return geometry
 }

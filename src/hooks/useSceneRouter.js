@@ -15,11 +15,6 @@ export function useSceneRouter(initialPath) {
     setPath(window.location.pathname)
   }, [])
 
-  const open = useCallback((slug) => {
-    const target = `/work/${slug}`
-    if (window.location.pathname !== target) navigate(target)
-  }, [navigate])
-
   const leaveScene = useCallback(() => {
     root().classList.remove('scene', 'project-open')
     setScene(false)
@@ -76,5 +71,5 @@ export function useSceneRouter(initialPath) {
     previous.current = project?.slug
   }, [scene, path])
 
-  return { path, scene, open, leaveScene }
+  return { path, scene, leaveScene }
 }

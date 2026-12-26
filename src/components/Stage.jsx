@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { projects } from '../data/projects'
-import { drawPoster } from '../hooks/poster'
-import { measureTimeline } from '../hooks/timeline'
+import { measureFrames, measureTimeline } from '../hooks/timeline'
+import { attachWorld, canDrag, notify } from '../play/bus'
 
 const STOPS = [
   ...projects.map(({ slug, title }) => ({ id: slug, title })),
@@ -9,10 +9,10 @@ const STOPS = [
   { id: 'contact', title: 'Contact' },
 ]
 
-const jumpTo = (top) => window.scrollTo({ top, behavior: 'instant' })
+const jumpTo = (top, instant = true) => window.scrollTo({ top, behavior: instant ? 'instant' : 'smooth' })
 
 /** The canvas, its loading line and the index of stops. */
-export default function Stage({ slug, onOpen, onFail }) {
+export default function Stage({ slug, onFail }) {
   const canvasRef = useRef(null)
   const worldRef = useRef(null)
   const timelineRef = useRef(null)
@@ -25,22 +25,20 @@ export default function Stage({ slug, onOpen, onFail }) {
     const root = document.documentElement
     const firstRoom = root.dataset.room
     const canvas = canvasRef.current
-    const heading = document.querySelector('.intro h1')
     const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    const forcedColors = window.matchMedia('(forced-colors: active)').matches
     let disposed = false
     let frame = 0
-    let hovered = null
+    let press = null
     let current = null
     let lastProgress = null
     let restoring = 0
-    let poster = null
     let rest = null
     let tone = null
-    let offset = null
-    let pluck = null
 
-    const measure = () => { timelineRef.current = measureTimeline() }
+    const measure = () => {
+      timelineRef.current = measureTimeline()
+      worldRef.current?.setFrames(measureFrames())
+    }
 
     /*
       With the canvas visible, the text takes its colour from the world (data-tone). While it is hidden,
@@ -53,13 +51,18 @@ export default function Stage({ slug, onOpen, onFail }) {
     }
 
     const updateRoom = (y) => {
+      const world = worldRef.current
+      // Whoever comes with the keyboard sees the text at once, without waiting for the glass.
+      const focused = document.activeElement?.matches(':focus-visible') ? document.activeElement : null
       let nearest = null
       let best = 0
       for (const section of timelineRef.current.sections) {
         const presence = timelineRef.current.presence(section, y)
-        if (presence !== section.shown) {
-          section.shown = presence
-          section.element.style.setProperty('--presence', presence)
+        section.shown = presence
+        const seen = world && !(focused && section.element.contains(focused)) ? Math.min(presence, timelineRef.current.settled(section, world.progress())) : presence
+        if (seen !== section.seen) {
+          section.seen = seen
+          section.element.style.setProperty('--presence', seen)
         }
         if (presence > best) [nearest, best] = [section.element, presence]
       }
@@ -67,6 +70,7 @@ export default function Stage({ slug, onOpen, onFail }) {
         rest = best
         root.style.setProperty('--rest', rest)
       }
+      if (nearest && !slugRef.current) notify(nearest.id, 'onStory', timelineRef.current.share(nearest, y))
       if (nearest && nearest !== current) {
         current = nearest
         root.dataset.room = nearest.dataset.room
@@ -74,7 +78,7 @@ export default function Stage({ slug, onOpen, onFail }) {
       }
     }
 
-    const tick = (now) => {
+    const tick = () => {
       frame = requestAnimationFrame(tick)
       const world = worldRef.current
       const y = window.scrollY
@@ -84,43 +88,55 @@ export default function Stage({ slug, onOpen, onFail }) {
       if (progress !== lastProgress) world?.setProgress(progress)
       lastProgress = progress
 
-      if (offset !== null) {
-        const moved = Math.min(-heading.closest('.pane').getBoundingClientRect().top, window.innerHeight)
-        if (moved !== offset) {
-          offset = moved
-          world.setPoster({ canvas: poster, offset })
-        }
-      }
-      if (pluck !== null) {
-        const t = (now - pluck.start) / 1000
-        const swing = t < 3 ? Math.exp(-t * 1.6) : 0
-        world?.setPointer(pluck.side * Math.cos(t * 9) * swing, Math.sin(t * 7) * swing)
-        if (!swing) pluck = null
-      }
-    }
-
-    const hangPoster = async () => {
-      if (!worldRef.current?.setPoster || forcedColors) return
-      await document.fonts.ready
-      if (disposed) return
-      poster = drawPoster(heading)
-      offset = Math.min(-heading.closest('.pane').getBoundingClientRect().top, window.innerHeight)
-      worldRef.current.setPoster({ canvas: poster, offset })
-      root.classList.add('poster')
     }
 
     const onResize = () => {
       measure()
       worldRef.current?.resize()
-      if (offset !== null) hangPoster()
     }
-    const onPointer = ({ clientX, clientY }) => {
-      pluck = null
-      worldRef.current?.setPointer((clientX / window.innerWidth) * 2 - 1, 1 - (clientY / window.innerHeight) * 2)
+    const onPointer = ({ clientX, clientY, pointerType, target }) => {
+      const world = worldRef.current
+      if (!world) return
+      world.setPointer((clientX / window.innerWidth) * 2 - 1, 1 - (clientY / window.innerHeight) * 2)
+      if (pointerType === 'touch' || press) return
+      const found = target === canvas ? world.pick(clientX, clientY) : null
+      world.hover(found)
+      canvas.style.cursor = !found ? '' : canDrag(found.slug) ? 'grab' : 'pointer'
     }
-    // The hidden detail: a click on the name plucks the ribbon.
-    const onPluck = ({ clientX }) => {
-      if (!calm) pluck = { start: performance.now(), side: clientX < window.innerWidth / 2 ? -1 : 1 }
+    /*
+      Playing on the glass. A tap or a click plays the part under it, a sideways drag moves through time.
+      The canvas has touch-action: pan-y, so an upward swipe that starts on the glass still scrolls the page:
+      the browser then sends pointercancel and nothing is played.
+    */
+    const onPress = ({ clientX, clientY, pointerId, button }) => {
+      if (button !== 0 || slugRef.current) return
+      // On a phone the glass is small, so a drag may also start next to it. A tap has to meet the glass.
+      const found = worldRef.current?.pick(clientX, clientY) ?? (current && canDrag(current.id) ? { slug: current.id, part: null } : null)
+      if (found) press = { ...found, pointerId, start: clientX, x: clientX, y: clientY, dragging: false }
+    }
+    const onDrag = ({ clientX, clientY, pointerId }) => {
+      if (press?.pointerId !== pointerId || !canDrag(press.slug)) return
+      if (!press.dragging && Math.abs(clientX - press.start) > 6) {
+        press.dragging = true
+        canvas.setPointerCapture(pointerId)
+        canvas.style.cursor = 'grabbing'
+      }
+      if (press.dragging) notify(press.slug, 'onDrag', (clientX - press.x) / Math.min(window.innerWidth, 900), (clientY - press.y) / 900)
+      press.x = clientX
+      if (press.dragging) press.y = clientY
+    }
+    const onRelease = ({ clientX, clientY, pointerId }) => {
+      if (press?.pointerId !== pointerId) return
+      if (!press.dragging && Math.hypot(clientX - press.start, clientY - press.y) < 10) {
+        if (press.part) notify(press.slug, 'onTap', press.part)
+        // Every blade is a stop. The index at the edge has the same links for the keyboard.
+        if (press.blade !== undefined) jumpTo(timelineRef.current.centre(timelineRef.current.sections.find(({ element }) => element.id === STOPS[press.blade].id)), calm)
+      }
+      endPress()
+    }
+    const endPress = () => {
+      press = null
+      canvas.style.cursor = ''
     }
     const onVisibility = () => {
       worldRef.current?.setPaused(document.hidden)
@@ -133,15 +149,9 @@ export default function Stage({ slug, onOpen, onFail }) {
       const section = sections.find(({ element }) => element.contains(target))
       if (section && section.shown < 1) jumpTo(centre(section))
     }
-    const onHover = (value) => {
-      hovered = value
-      canvas.style.cursor = value ? 'pointer' : ''
-    }
-    const onClick = () => { if (hovered && !slugRef.current) onOpen(hovered) }
     const onContextLost = () => {
       clearTimeout(restoring)
       showCanvas(false)
-      root.classList.remove('poster')
     }
     const onContextRestored = () => {
       // The world rebuilds itself without calling onReady again.
@@ -155,12 +165,15 @@ export default function Stage({ slug, onOpen, onFail }) {
 
     const observer = new ResizeObserver(measure)
     observer.observe(document.getElementById('main'))
+    for (const view of document.querySelectorAll('.view')) observer.observe(view)
     window.addEventListener('resize', onResize)
     window.addEventListener('pointermove', onPointer, { passive: true })
     document.addEventListener('visibilitychange', onVisibility)
     document.addEventListener('focusin', onFocus)
-    heading.addEventListener('click', onPluck)
-    canvas.addEventListener('click', onClick)
+    canvas.addEventListener('pointerdown', onPress)
+    canvas.addEventListener('pointermove', onDrag)
+    canvas.addEventListener('pointerup', onRelease)
+    canvas.addEventListener('pointercancel', endPress)
     canvas.addEventListener('webglcontextlost', onContextLost)
     canvas.addEventListener('webglcontextrestored', onContextRestored)
     frame = requestAnimationFrame(tick)
@@ -182,7 +195,6 @@ export default function Stage({ slug, onOpen, onFail }) {
             if (disposed) return
             setReady(true)
             showCanvas(true)
-            hangPoster()
             if (slugRef.current) worldRef.current?.focusProject(slugRef.current)
           },
           onTone: ({ dark, hue }) => {
@@ -190,11 +202,12 @@ export default function Stage({ slug, onOpen, onFail }) {
             if (hue) root.style.setProperty('--hue', hue)
             if (canvas.classList.contains('visible')) root.dataset.tone = tone
           },
+          onBody: () => notify('metashape', 'onBody'),
           onError: fail,
-          onHover,
-          onSelect: onOpen,
         })
         worldRef.current = world
+        attachWorld(world)
+        world.setFrames(measureFrames())
         world.setProgress(timelineRef.current.progress(window.scrollY))
       })
       .catch(fail)
@@ -208,17 +221,19 @@ export default function Stage({ slug, onOpen, onFail }) {
       window.removeEventListener('pointermove', onPointer)
       document.removeEventListener('visibilitychange', onVisibility)
       document.removeEventListener('focusin', onFocus)
-      heading.removeEventListener('click', onPluck)
-      canvas.removeEventListener('click', onClick)
+      canvas.removeEventListener('pointerdown', onPress)
+      canvas.removeEventListener('pointermove', onDrag)
+      canvas.removeEventListener('pointerup', onRelease)
+      canvas.removeEventListener('pointercancel', endPress)
       canvas.removeEventListener('webglcontextlost', onContextLost)
       canvas.removeEventListener('webglcontextrestored', onContextRestored)
-      root.classList.remove('poster')
       delete root.dataset.tone
       root.dataset.room = firstRoom
+      attachWorld(null)
       worldRef.current?.dispose()
       worldRef.current = null
     }
-  }, [onOpen, onFail])
+  }, [onFail])
 
   useEffect(() => {
     if (slugRef.current === slug) return

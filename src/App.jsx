@@ -12,14 +12,14 @@ import { findRoute } from './routes'
   scroll position drives the camera, and a project opens on top of it.
 */
 export default function App({ initialPath }) {
-  const { path, scene, open, leaveScene } = useSceneRouter(initialPath)
+  const { path, scene, leaveScene } = useSceneRouter(initialPath)
   const route = findRoute(path)
   const covered = scene && Boolean(route.project)
 
   return (
     <>
       <a className="skip" href="#main">Skip to content</a>
-      {scene && <Stage slug={route.project?.slug} onOpen={open} onFail={leaveScene} />}
+      {scene && <Stage slug={route.project?.slug} onFail={leaveScene} />}
       <Header />
       <main id="main">
         {(scene || route.path === '/') && <Home inert={covered} />}

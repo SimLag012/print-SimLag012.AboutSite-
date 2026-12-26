@@ -1,5 +1,6 @@
 import { SITE } from '../data/site'
 import { Still } from './ProjectParts'
+import Visit from './Visit'
 
 export default function Footer({ inert }) {
   return (
@@ -7,6 +8,7 @@ export default function Footer({ inert }) {
       <Still room="contact" />
       <div className="wrap pane">
         <h2>Contact</h2>
+        <Visit />
         <ul className="contact-links">
           {SITE.email && <li><a href={`mailto:${SITE.email}`}>{SITE.email}</a></li>}
           <li><a href={SITE.linkedinUrl}>LinkedIn</a></li>
