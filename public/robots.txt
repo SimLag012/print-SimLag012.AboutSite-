@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://simlag012-about-site.vercel.app/sitemap.xml

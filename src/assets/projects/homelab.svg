@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" font-family="Geologica, Arial, sans-serif">
+  <rect width="1600" height="1000" fill="#1a1e26"/>
+  <path d="M460 179.0C540 179.0 540 330 620 330" fill="none" stroke="#6fd39a" stroke-width="3"/>
+  <rect x="100" y="120" width="360" height="118" rx="10" fill="#262c37" stroke="#525d6d" stroke-width="2"/>
+  <text x="128" y="172" font-size="34" font-weight="560" fill="#eef1f5">Jellyfin</text>
+  <text x="128" y="208" font-size="25" fill="#b3bcc7">Media</text>
+  <path d="M460 340.0C540 340.0 540 415 620 415" fill="none" stroke="#6fd39a" stroke-width="3"/>
+  <rect x="100" y="281" width="360" height="118" rx="10" fill="#262c37" stroke="#525d6d" stroke-width="2"/>
+  <text x="128" y="333" font-size="34" font-weight="560" fill="#eef1f5">Vikunja</text>
+  <text x="128" y="369" font-size="25" fill="#b3bcc7">Tasks</text>
+  <path d="M460 501.0C540 501.0 540 500 620 500" fill="none" stroke="#6fd39a" stroke-width="3"/>
+  <rect x="100" y="442" width="360" height="118" rx="10" fill="#262c37" stroke="#525d6d" stroke-width="2"/>
+  <text x="128" y="494" font-size="34" font-weight="560" fill="#eef1f5">Bitwarden</text>
+  <text x="128" y="530" font-size="25" fill="#b3bcc7">Passwords</text>
+  <path d="M460 662.0C540 662.0 540 585 620 585" fill="none" stroke="#6fd39a" stroke-width="3"/>
+  <rect x="100" y="603" width="360" height="118" rx="10" fill="#262c37" stroke="#525d6d" stroke-width="2"/>
+  <text x="128" y="655" font-size="34" font-weight="560" fill="#eef1f5">VPN</text>
+  <text x="128" y="691" font-size="25" fill="#b3bcc7">Remote access</text>
+  <path d="M460 823.0C540 823.0 540 670 620 670" fill="none" stroke="#b3bcc7" stroke-width="3" stroke-dasharray="10 9"/>
+  <rect x="100" y="764" width="360" height="118" rx="10" fill="none" stroke="#b3bcc7" stroke-width="2" stroke-dasharray="10 9"/>
+  <text x="128" y="816" font-size="34" font-weight="560" fill="#b3bcc7">Ad blocking</text>
+  <text x="128" y="852" font-size="25" fill="#f2b14c">Planned</text>
+  <path d="M980 400C1060 400 1060 340.0 1130 340.0" fill="none" stroke="#f2b14c" stroke-width="3"/>
+  <rect x="1130" y="281" width="390" height="118" rx="10" fill="#262c37" stroke="#525d6d" stroke-width="2"/>
+  <text x="1158" y="333" font-size="34" font-weight="560" fill="#eef1f5">Raspberry Pi</text>
+  <text x="1158" y="369" font-size="25" fill="#b3bcc7">Small computer</text>
+  <path d="M980 600C1060 600 1060 660.0 1130 660.0" fill="none" stroke="#f2b14c" stroke-width="3"/>
+  <rect x="1130" y="601" width="390" height="118" rx="10" fill="#262c37" stroke="#525d6d" stroke-width="2"/>
+  <text x="1158" y="653" font-size="34" font-weight="560" fill="#eef1f5">ESP32</text>
+  <text x="1158" y="689" font-size="25" fill="#b3bcc7">Camera</text>
+  <rect x="620" y="250" width="360" height="500" rx="14" fill="#1a1e26" stroke="#eef1f5" stroke-width="3"/>
+  <text x="654" y="324" font-size="54" font-weight="600" letter-spacing="-1.5" fill="#eef1f5">Server</text>
+  <text x="654" y="366" font-size="28" fill="#b3bcc7">Debian, Docker</text>
+  <rect x="648" y="410" width="304" height="58" rx="6" fill="#262c37" stroke="#525d6d" stroke-width="2"/>
+  <circle cx="678" cy="439" r="6" fill="#6fd39a"/>
+  <circle cx="704" cy="439" r="6" fill="#6fd39a"/>
+  <circle cx="730" cy="439" r="6" fill="#414a58"/>
+  <path d="M790 439H924" stroke="#525d6d" stroke-width="6" stroke-linecap="round" stroke-dasharray="1 14"/>
+  <rect x="648" y="488" width="304" height="58" rx="6" fill="#262c37" stroke="#525d6d" stroke-width="2"/>
+  <circle cx="678" cy="517" r="6" fill="#6fd39a"/>
+  <circle cx="704" cy="517" r="6" fill="#414a58"/>
+  <circle cx="730" cy="517" r="6" fill="#6fd39a"/>
+  <path d="M790 517H924" stroke="#525d6d" stroke-width="6" stroke-linecap="round" stroke-dasharray="1 14"/>
+  <rect x="648" y="566" width="304" height="58" rx="6" fill="#262c37" stroke="#525d6d" stroke-width="2"/>
+  <circle cx="678" cy="595" r="6" fill="#6fd39a"/>
+  <circle cx="704" cy="595" r="6" fill="#6fd39a"/>
+  <circle cx="730" cy="595" r="6" fill="#f2b14c"/>
+  <path d="M790 595H924" stroke="#525d6d" stroke-width="6" stroke-linecap="round" stroke-dasharray="1 14"/>
+  <rect x="648" y="644" width="304" height="58" rx="6" fill="#262c37" stroke="#525d6d" stroke-width="2"/>
+  <circle cx="678" cy="673" r="6" fill="#414a58"/>
+  <circle cx="704" cy="673" r="6" fill="#6fd39a"/>
+  <circle cx="730" cy="673" r="6" fill="#6fd39a"/>
+  <path d="M790 673H924" stroke="#525d6d" stroke-width="6" stroke-linecap="round" stroke-dasharray="1 14"/>
+</svg>

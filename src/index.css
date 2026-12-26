@@ -1,156 +1,286 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;900&family=JetBrains+Mono:wght@300;400;500;700&family=Orbitron:wght@400;700;900&family=Poppins:wght@900&display=swap');
+/*
+  Every project is a room with its own colours. The first part styles the still page, where the rooms
+  follow each other down the page. The .scene part at the end places the same HTML over the 3D world.
+*/
+@font-face {
+  font-family: 'Geologica';
+  src: url('./assets/fonts/geologica.woff2') format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+[data-room] { color-scheme: light; --page: #cbcacd; --ink: #121016; --muted: #3a3841; --accent: #5a34b8; }
+[data-room='afterfire'] { color-scheme: dark; --page: #40271d; --ink: #fbeee6; --muted: #dcbfae; --accent: #ff8b4a; }
+[data-room='metashape'] { --page: #e0d3cd; --ink: #26110e; --muted: #5b3b33; --accent: #b8405a; }
+[data-room='homelab'] { color-scheme: dark; --page: #232730; --ink: #eef1f5; --muted: #b3bcc7; --accent: #f2b14c; }
+[data-room='urban-analyzer'] { --page: #aebdd0; --ink: #0b1822; --muted: #263849; --accent: #0d5593; }
+[data-room='stoneks'] { color-scheme: dark; --page: #38252f; --ink: #f4ebf8; --muted: #c5b2d1; --accent: #e39a68; }
+[data-room='about'] { --page: #d9d8db; }
+[data-room='contact'] { --page: #e2b094; --ink: #2a0f08; --muted: #512616; --accent: #a3330d; }
 
 :root {
-  --bg: #030303;
-  --bg-alt: #080808;
-  --primary: #00ff66;
-  --secondary: #00cc55;
-  --accent: #00ff66;
-  --text: #ffffff;
-  --text-muted: #8892b0;
-  --hud-border: rgba(0, 255, 102, 0.12);
-  --glass: rgba(0, 255, 102, 0.01);
+  --line: color-mix(in srgb, var(--ink) 28%, transparent);
+  --note: 0.8125rem;
+  --body: 1rem;
+  --lead: clamp(1.125rem, 1.05rem + 0.4vw, 1.4375rem);
+  --poster: min(13.6vw, 44svh);
+  --huge: clamp(3.25rem, min(10.8vw, 24svh), 14rem);
+  --firm: 520;
+
+  --gutter: clamp(1.25rem, 3vw, 3.5rem);
+  --space: clamp(4rem, 9vw, 9rem);
+
+  font-size: clamp(100%, 0.9rem + 0.2vw, 1.375rem);
 }
 
-* {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
+*, *::before, *::after { box-sizing: border-box; }
+body, h1, h2, h3, p, ul, dl, dd, figure { margin: 0; }
+ul { padding: 0; list-style: none; }
+img { display: block; max-width: 100%; height: auto; }
+
+html { background: var(--page); -webkit-text-size-adjust: 100%; }
+body { font: 340 var(--body) / 1.55 'Geologica', Arial, sans-serif; overflow-wrap: break-word; }
+body, [data-room] { color: var(--ink); }
+:root:not(.scene) [data-room], .project, .next { background: var(--page); }
+
+h1, h2, h3 { font-weight: var(--firm); line-height: 1.2; }
+h1:focus { outline: none; }
+
+a { color: inherit; text-decoration-color: var(--accent); text-decoration-thickness: 2px; text-underline-offset: 0.3em; }
+a:hover { text-decoration-color: currentColor; }
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
+::selection { background: var(--ink); color: var(--page); }
+
+.wrap { width: calc(100% - 2 * var(--gutter)); max-width: 120rem; margin-inline: auto; }
+.lead { font-size: var(--lead); line-height: 1.4; text-wrap: pretty; }
+.prose { max-width: 38em; }
+.prose p + p { margin-top: 1em; }
+.note { color: var(--muted); font-size: var(--note); line-height: 1.5; }
+.text > p + p { margin-top: 0.7em; }
+.links { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; margin-top: 1.1rem; font-weight: var(--firm); }
+
+.rows > div { display: grid; gap: 0.1rem var(--gutter); padding-block: 0.7rem; border-top: 1px solid var(--line); }
+.rows dt { font-weight: var(--firm); }
+.rows small { display: block; color: var(--muted); font-size: var(--note); }
+
+.figure img { width: 100%; }
+.figure figcaption { margin-top: 0.6rem; }
+
+/* Names of people and projects are the loudest thing on the page. Each project title has the weight of its material. */
+.intro h1, .work h3, .project h1, .about h2, .contact h2, .not-found h1 {
+  font-size: var(--huge);
+  font-weight: 600;
+  line-height: 0.92;
+  letter-spacing: -0.055em;
+  margin-left: -0.05em;
+  overflow-wrap: normal;
+}
+.intro h1 { font-size: var(--poster); font-weight: 640; line-height: 0.86; letter-spacing: -0.06em; white-space: nowrap; }
+.work h3 a { text-decoration: none; }
+.work h3 a:hover { text-decoration: underline; text-decoration-thickness: 0.05em; text-underline-offset: 0.1em; text-decoration-color: var(--accent); }
+[data-room='metashape'] :is(h1, h3) { font-weight: 420; }
+[data-room='homelab'] :is(h1, h3) { font-weight: 260; }
+[data-room='urban-analyzer'] :is(h1, h3) { font-weight: 520; }
+[data-room='stoneks'] :is(h1, h3) { font-weight: 860; }
+
+/* Header */
+.site-header { position: absolute; z-index: 4; inset: 0 0 auto; }
+.site-header .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 2rem; padding-block: 1rem; font-size: 0.9375rem; }
+.site-header a { display: inline-block; padding-block: 0.3rem; text-decoration: none; }
+.site-header a:hover { text-decoration: underline; }
+.site-name { font-weight: var(--firm); }
+.site-header nav { display: flex; flex-wrap: wrap; gap: 0 clamp(0.8rem, 2vw, 1.75rem); }
+
+/* Home */
+.intro, .work, .contact { position: relative; isolation: isolate; }
+.still { position: absolute; z-index: -1; inset: 0 0 auto; width: 100%; height: min(100%, 100svh); object-fit: cover; mask-image: linear-gradient(#000 72%, transparent); }
+/* The name starts where the lower lobe of the ribbon ends, so the glass covers its top edge at any window shape. */
+.intro .pane, .scene .intro .pane { display: grid; grid-template-rows: auto 1fr; gap: 1.5rem; min-height: 100svh; padding-block: 51svh 2.5rem; }
+.intro .text { align-self: end; max-width: 27rem; }
+
+.work .pane { display: grid; align-content: end; gap: 1.5rem var(--gutter); padding-block: var(--space); }
+.work .still { height: 74svh; }
+:root:not(.scene) .work:has(.still) .pane { padding-top: 56svh; }
+.meta { text-wrap: balance; }
+.meta p + p { margin-top: 0.2em; }
+
+.about .pane { display: grid; gap: 1.5rem var(--gutter); padding-block: var(--space); }
+.about .portrait { width: clamp(7rem, 16vw, 15rem); }
+.facts .pane { display: grid; gap: 3rem var(--gutter); padding-bottom: var(--space); }
+.facts h3 { margin-bottom: 1rem; font-size: var(--lead); }
+
+.contact .pane { display: grid; align-content: end; gap: 1.5rem; padding-block: var(--space) 2.5rem; }
+:root:not(.scene) .contact:has(.still) .pane { min-height: 100svh; }
+.contact-links { display: flex; flex-wrap: wrap; gap: 0 2.5rem; font-size: clamp(1.5rem, 1.2rem + 1.4vw, 2.75rem); font-weight: var(--firm); line-height: 1.5; letter-spacing: -0.02em; }
+.contact .note a { margin-left: 1.5rem; }
+.view-still, .view-scene { display: none; }
+.can-scene:not(.scene) .view-scene, .scene .view-still { display: inline; }
+
+/* Project page */
+.project-header { display: grid; gap: 1.5rem var(--gutter); padding-block: 7rem var(--space); }
+.back { font-size: var(--note); }
+.plate { padding-bottom: var(--space); }
+.split { display: grid; gap: 0.75rem var(--gutter); }
+.split h2 { font-size: var(--lead); }
+.project-body { display: grid; gap: calc(var(--space) * 0.6); padding-bottom: var(--space); }
+.next a { display: block; padding-block: clamp(2rem, 5vw, 4.5rem); font-size: clamp(1.75rem, 5vw, 5rem); font-weight: var(--firm); line-height: 1.05; letter-spacing: -0.04em; text-decoration: none; }
+.next a:hover { text-decoration: underline; text-decoration-thickness: 0.05em; text-underline-offset: 0.12em; }
+.next span { font-weight: 260; }
+
+.skip { position: absolute; left: -100vw; z-index: 9; padding: 0.75rem 1rem; background: var(--ink); color: var(--page); }
+.skip:focus { left: 0; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+@media (max-width: 47.99rem) {
+  :root { --poster: min(26.5vw, 24svh); --huge: min(15.5vw, 7rem); }
+  .intro h1 span { display: block; }
+  .work .still { height: 52svh; }
+  :root:not(.scene) .work:has(.still) .pane { padding-top: 43svh; }
+}
+@media (min-width: 48rem) {
+  .work .pane, .about .pane, .project-header { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); }
+  .work h3, .about h2, .project-header :is(h1, .back) { grid-column: 1 / -1; }
+  .work .text, .project-header .text { max-width: 36rem; }
+  .pictured .pane { grid-template-rows: auto auto 1fr; }
+  .pictured :is(.meta, .text) { grid-column: 1; }
+  .pictured .figure { grid-area: 2 / 2 / 4 / 3; }
+  .rows > div, .split { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); }
+  .facts .pane { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
-html, body {
-  background-color: #050a06;
-  background-image: radial-gradient(circle at 60% 40%, rgba(0, 255, 102, 0.06) 0%, rgba(6, 12, 8, 1) 70%);
-  color: var(--text);
-  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-  overflow-x: hidden;
-  -webkit-font-smoothing: antialiased;
-  height: auto;
+@media (prefers-reduced-motion: no-preference) {
+  :root:not(.scene) { scroll-behavior: smooth; }
 }
 
-code, .mono {
-  font-family: 'JetBrains Mono', monospace;
-}
+/* ------------------------------------------------------------------ 3D scene
+   While the canvas is visible, data-tone says whether the room behind the text is dark or light.
+   Without data-tone the page shows the plain room colour, so the text keeps the colours of data-room. */
 
-::-webkit-scrollbar {
-  width: 6px;
-}
-::-webkit-scrollbar-track {
-  background: #030303;
-}
-::-webkit-scrollbar-thumb {
-  background: rgba(0, 255, 102, 0.1);
-  border-radius: 0px;
-}
-::-webkit-scrollbar-thumb:hover {
-  background: rgba(0, 255, 102, 0.3);
-}
+.scene .home [data-room], .scene .contact { color-scheme: inherit; --page: inherit; --ink: inherit; --muted: inherit; --accent: inherit; }
+.scene[data-tone='light'] { --ink: #0b0a0e; --muted: #1f1d24; }
+.scene[data-tone='dark'] { --ink: #fffaf6; --muted: #ece3dd; }
+.scene[data-tone] { --accent: var(--hue); }
 
-.hud-text {
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 0.68rem;
-  text-transform: uppercase;
-  letter-spacing: 2.5px;
-  color: var(--text-muted);
-}
+.scene { --header: 4rem; scrollbar-gutter: stable; scrollbar-color: var(--muted) var(--page); transition: background-color 0.4s; }
+.scene .site-header, .scene main, .scene .contact { pointer-events: none; }
+.scene main, .scene .contact { position: relative; z-index: 2; overflow-x: clip; }
+.scene :is(.pane .text, .intro h1 span, .home h3 a, .about .prose, .facts dl, .contact a, .site-header a, .project) { pointer-events: auto; }
+.scene .still, .scene .work .figure { display: none; }
+.scene .wrap { max-width: none; }
 
-.terminal-badge {
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 0.65rem;
-  border: 1px solid rgba(0, 255, 102, 0.2);
-  background: rgba(0, 255, 102, 0.03);
-  color: var(--primary);
-  padding: 4px 8px;
-  border-radius: 0px;
-  letter-spacing: 1px;
-}
+.world { position: fixed; inset: 0; width: 100%; height: 100%; opacity: 0; }
+.world.visible { opacity: 1; transition: opacity 1s ease-out; }
 
-section {
-  min-height: 100vh;
-  width: 100%;
-  display: flex;
-  align-items: center;
-  padding: 120px 5% 80px 5%;
-  position: relative;
-  pointer-events: none;
-}
+/* The world draws the name behind the glass. The h1 keeps its place for selection and screen readers. */
+.poster .world.visible ~ main .intro h1 { color: transparent; transition: color 1s ease-out; }
 
-section > * {
-  pointer-events: all;
-}
+/* Between two rooms the header fades with the text, so nothing has to be read over a half-changed colour. */
+.scene .site-header { position: fixed; opacity: var(--rest, 1); }
+.scene .site-header:focus-within { opacity: 1; }
+.scene[data-room='arrival'] .site-name:not(:focus-visible) { opacity: 0; }
+.project-open .site-header { visibility: hidden; }
 
-.glass-hud {
-  background: rgba(3, 3, 3, 0.7);
-  backdrop-filter: blur(12px);
-  border: 1px solid var(--hud-border);
-  padding: 24px;
-  border-radius: 0px;
-}
+/* Sections pin their text while the camera moves; their heights set the pace of the journey. */
+.scene [data-range] { height: var(--pace); min-height: max-content; --pace: 185svh; }
+.scene [data-range], .scene #work { scroll-margin-top: calc((100svh - var(--pace, 185svh)) / 2); }
+.scene .intro { --pace: 200svh; }
+.scene .contact { --pace: 150svh; }
+.scene .pane { position: sticky; top: 0; min-height: 100svh; padding-block: calc(var(--header) + 1rem) 2rem; opacity: var(--presence, 1); }
 
-.neon-btn {
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 0.75rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 2px;
-  padding: 12px 24px;
-  background: transparent;
-  color: var(--primary);
-  border: 1px solid var(--primary);
-  cursor: pointer;
-  pointer-events: all;
-  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  border-radius: 0px;
-}
+.scene .work .pane { grid-template: auto auto 1fr auto / minmax(0, 1fr); gap: 0; align-content: stretch; }
+.scene .work h3 { grid-area: 1 / 1; }
+.scene .work .meta { grid-area: 2 / 1; margin-top: 1rem; }
+.scene .work .text { grid-area: 4 / 1; }
+.scene .about .pane, .scene .facts .pane { align-content: center; }
+.scene .about .portrait { width: 8rem; }
+.scene .about .prose { font-size: 1.0625rem; line-height: 1.5; }
 
-.neon-btn:hover {
-  background: rgba(0, 255, 102, 0.1);
-  box-shadow: 0 0 15px rgba(0, 255, 102, 0.3);
-  transform: translateY(-2px);
-}
+.loading { position: fixed; z-index: 3; right: var(--gutter); bottom: 2.5rem; width: 9rem; font-size: var(--note); }
+.loading i { display: block; height: 1px; margin-top: 0.4rem; background: var(--ink); transform-origin: left; transition: transform 0.4s ease-out; }
 
-.neon-btn-primary {
-  background: var(--primary);
-  color: #000;
-  border: 1px solid var(--primary);
-}
+.stops { position: fixed; z-index: 3; top: 50%; right: 0; display: grid; translate: 0 -50%; font-size: var(--note); opacity: var(--rest, 1); }
+.stops:focus-within { opacity: 1; }
+.stops a { position: relative; display: grid; align-items: center; justify-items: end; width: 2.75rem; height: 1.75rem; padding-right: 0.75rem; }
+.stops a::after { content: ''; width: 0.6rem; height: 2px; background: var(--ink); transition: width 0.25s; }
+.stops a[aria-current]::after { width: 1.4rem; }
+.stops a:focus-visible { outline-offset: -2px; }
+.stops span { position: absolute; right: 100%; padding: 0.2rem 0.6rem; background: var(--ink); color: var(--page); white-space: nowrap; opacity: 0; pointer-events: none; }
+.stops a:is(:hover, :focus-visible) span { opacity: 1; }
+.scene[data-tone='light'] .stops span { color: #fff; }
+.scene[data-tone='dark'] .stops span { color: #000; }
 
-.neon-btn-primary:hover {
-  background: #00dd55;
-  box-shadow: 0 0 20px rgba(0, 255, 102, 0.4);
-  color: #000;
-}
-
-/* Lenis CSS for smooth scroll */
-html.lenis {
-  height: auto;
-}
-.lenis.lenis-smooth {
-  scroll-behavior: auto;
-}
-.lenis.lenis-smooth [data-lenis-prevent] {
+/* An open project covers the page underneath, which keeps its scroll position. */
+.project-open { overflow: hidden; }
+.scene .home, .scene .contact, .stops { transition: opacity 0.4s; }
+.project-open .home, .project-open .contact, .project-open .stops { opacity: 0; }
+.scene .project {
+  position: fixed;
+  z-index: 3;
+  inset: 0;
+  overflow-y: auto;
   overscroll-behavior: contain;
+  animation: arrive 0.6s 0.35s ease-out backwards;
+  --huge: clamp(3rem, min(15.5vw, 6.2vw + 1.2rem), 5.25rem);
+  --space: 3rem;
 }
-.lenis.lenis-stopped {
-  overflow: hidden;
+@keyframes arrive { from { opacity: 0; transform: translateX(2rem); } }
+.scene .project :is(.split, .rows > div, .project-header) { grid-template-columns: minmax(0, 1fr); }
+.scene .project-header { padding-block: 1.75rem 2.5rem; }
+.scene .next a { padding-block: 2rem; font-size: 2rem; }
+
+@media (max-width: 63.99rem), (max-height: 34rem) {
+  .stops { display: none; }
+}
+@media (max-width: 63.99rem) and (min-height: 34.01rem) {
+  .scene .about .pane { grid-template: auto 1fr / minmax(0, 1fr) 5.5rem; align-items: end; }
+  .scene .about .portrait { width: 5.5rem; }
+  .scene .about .prose { grid-column: 1 / -1; }
+}
+@media (max-width: 34rem) {
+  .scene { --header: 5.25rem; }
+  .scene .work .text .lead { font-size: 1.0625rem; }
+}
+@media (min-width: 64rem) {
+  .scene .project { left: auto; width: 608px; } /* PANEL in src/world/camera.js */
+  /* The glass already shows the screenshot, so the panel keeps only its credit. */
+  .world.visible ~ main .plate img { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); }
+  .world.visible ~ main .plate:not(:has(figcaption)) { padding: 0; }
+}
+@media (min-width: 64rem), (min-width: 48rem) and (max-height: 34rem) {
+  .scene .work .pane { grid-template: 1fr auto / minmax(0, 1fr) 19.5rem; gap: 1.5rem; }
+  .scene .work h3 { grid-area: 2 / 1 / 3 / 3; }
+  .scene .work .meta { grid-area: 1 / 1; align-self: end; max-width: 15rem; }
+  .scene .work .text { grid-area: 1 / 2; align-self: end; padding-right: 2rem; }
+  .scene .work:nth-of-type(even) .pane { grid-template-columns: 18rem minmax(0, 1fr); }
+  .scene .work:nth-of-type(even) h3 { justify-self: end; }
+  .scene .work:nth-of-type(even) .text { grid-area: 1 / 1; padding: 0; }
+  .scene .work:nth-of-type(even) .meta { grid-area: 1 / 2; justify-self: end; padding-right: 2rem; text-align: right; }
+  .scene .about .pane { grid-template-columns: minmax(0, 21rem); }
+  .scene .about .portrait { grid-row: 1; }
+  .scene .facts .pane { grid-template-columns: minmax(0, 27rem); gap: 2rem; }
+  .scene .facts .rows > div { grid-template-columns: 8.5rem minmax(0, 1fr); padding-block: 0.5rem; }
 }
 
-/* Glow animations */
-@keyframes neon-pulse {
-  0% {
-    text-shadow: 0 0 4px rgba(0, 255, 102, 0.4);
-  }
-  50% {
-    text-shadow: 0 0 12px rgba(0, 255, 102, 0.8), 0 0 20px rgba(0, 255, 102, 0.4);
-  }
-  100% {
-    text-shadow: 0 0 4px rgba(0, 255, 102, 0.4);
-  }
+@media (max-height: 34rem) and (min-width: 48rem) {
+  :root { --poster: min(13.6vw, 24svh); --huge: min(10.8vw, 20svh); }
+  .intro .pane, .scene .intro .pane { gap: 0.75rem; padding-block: 46svh 1rem; }
+  .scene .pane { padding-block: 3.25rem 0.75rem; }
+  .scene .work .pane { gap: 0.5rem; }
+  .scene .work .text { font-size: 0.875rem; }
+  .scene .work .text .lead, .scene .about .prose { font-size: 0.9375rem; }
+  .scene .links { margin-top: 0.5rem; }
+  .scene .about .pane { grid-template-columns: 6rem minmax(0, 19rem); }
+  .scene .about .portrait { grid-row: auto; width: 6rem; }
+  .scene .facts .pane { grid-template-columns: repeat(2, minmax(0, 1fr)); font-size: 0.875rem; }
+  .scene .facts .rows > div { grid-template-columns: 7rem minmax(0, 1fr); padding-block: 0.25rem; }
 }
 
-.glow-text {
-  animation: neon-pulse 3s infinite alternate;
+@media (prefers-reduced-motion: no-preference) {
+  /* MetaShape slims and fills, like its glass. */
+  .scene .work[data-room='metashape'] h3 { animation: breathe 9s ease-in-out infinite; }
+}
+@keyframes breathe { 50% { font-weight: 700; } }
+
+@media (forced-colors: active) {
+  .stops a::after, .loading i { background: CanvasText; }
 }

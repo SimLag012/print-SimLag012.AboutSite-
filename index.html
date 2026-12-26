@@ -1,16 +1,37 @@
-<!doctype html>
-<html lang="en">
+<!DOCTYPE html>
+<html lang="en" data-room="arrival">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preload" href="/src/assets/fonts/geologica.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="/src/index.css" />
+    <!--head-->
+    <script>
+      // Chooses the 3D scene or the still page before the first paint, so the layout never jumps.
+      ;(() => {
+        const root = document.documentElement
+        let view = new URLSearchParams(location.search).get('view')
+        try {
+          if (view) localStorage.setItem('view', view)
+          else view = localStorage.getItem('view')
+        } catch { /* storage can be blocked */ }
 
-<head>
-  <meta charset="UTF-8" />
-  <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=2" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Simone Laganà | About me</title>
-</head>
+        const isErrorPage = document.querySelector('meta[name="robots"]')
+        const gl = !isErrorPage && document.createElement('canvas').getContext('webgl2', { failIfMajorPerformanceCaveat: true })
+        if (!gl) return
+        gl.getExtension('WEBGL_lose_context')?.loseContext()
+        root.classList.add('can-scene')
 
-<body>
-  <div id="root"></div>
-  <script type="module" src="/src/main.jsx"></script>
-</body>
-
+        const calm = matchMedia('(prefers-reduced-motion: reduce)').matches
+        const weak = navigator.deviceMemory < 4 || navigator.hardwareConcurrency < 4 || navigator.connection?.saveData
+        if (view === 'still' || (view !== 'scene' && (calm || weak))) return
+        root.classList.add('scene')
+      })()
+    </script>
+  </head>
+  <body>
+    <div id="root"><!--body--></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
 </html>

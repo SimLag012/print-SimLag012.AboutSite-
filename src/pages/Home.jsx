@@ -1,42 +1,76 @@
-import Navbar from '../components/Navbar'
-import Hero from '../components/Hero'
-import Projects from '../components/Projects'
-import About from '../components/About'
-import { motion } from 'framer-motion'
+import avatar from '../assets/profile_avatar.webp'
+import { Figure, Links, Meta, Rows, Still } from '../components/ProjectParts'
+import { projects } from '../data/projects'
+import { ABOUT, AWARDS, SITE, SKILLS } from '../data/site'
 
-export default function Home() {
+// data-range is where a section starts on the camera path, from 0 to 1. data-room picks its colours.
+const WORK = { from: 0.18, length: 0.57 }
+
+function Work({ project, index }) {
+  const { slug, title, summary, part, image } = project
   return (
-    <motion.main 
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      exit={{ opacity: 0 }}
-      transition={{ duration: 0.8, ease: "easeInOut" }}
-      style={{ 
-        position: 'relative', 
-        zIndex: 1, 
-        background: 'transparent'
-      }}
+    <article
+      id={slug}
+      className={image ? 'work pictured' : 'work'}
+      data-room={slug}
+      data-range={WORK.from + (index / projects.length) * WORK.length}
     >
-      <Navbar />
-      <Hero />
-      <About />
-      <Projects />
-      
-      <footer style={{
-        padding: '40px 5%',
-        textAlign: 'left',
-        color: '#666',
-        fontSize: '0.75rem',
-        fontFamily: 'JetBrains Mono, monospace',
-        letterSpacing: '1px',
-        borderTop: '1px solid rgba(255, 255, 255, 0.05)',
-        display: 'flex',
-        alignItems: 'center'
-      }}>
-        <div style={{ width: '8px', height: '8px', background: 'var(--primary)', marginRight: '15px' }}></div>
-        &copy; {new Date().getFullYear()} Simone Laganà. All rights reserved.
-      </footer>
-    </motion.main>
+      <Still room={slug} />
+      <div className="wrap pane">
+        <h3><a href={`/work/${slug}`}>{title}</a></h3>
+        <Meta project={project} />
+        <div className="text">
+          <p className="lead">{summary}</p>
+          <p>{part}</p>
+          <Links project={project} details />
+        </div>
+        <Figure project={project} link />
+      </div>
+    </article>
   )
 }
 
+export default function Home({ inert }) {
+  return (
+    <div className="home" inert={inert}>
+      <section id="intro" className="intro" data-room="arrival" data-range="0">
+        <Still room="arrival" eager />
+        <div className="wrap pane">
+          <h1>{SITE.name.split(' ').map((word) => <span key={word}>{word} </span>)}</h1>
+          <div className="text">
+            <p className="lead">{SITE.role}</p>
+            <p>{SITE.intro}</p>
+          </div>
+        </div>
+      </section>
+
+      <section id="work" aria-labelledby="work-title">
+        <h2 id="work-title" className="visually-hidden">Work</h2>
+        {projects.map((project, i) => <Work key={project.slug} project={project} index={i} />)}
+      </section>
+
+      <section id="about" className="about" data-room="about" data-range="0.75" aria-labelledby="about-title">
+        <div className="wrap pane">
+          <h2 id="about-title">About</h2>
+          <img className="portrait" src={avatar} alt={`Portrait of ${SITE.name}`} width="480" height="480" loading="lazy" />
+          <div className="prose lead">
+            {ABOUT.map((text) => <p key={text}>{text}</p>)}
+          </div>
+        </div>
+      </section>
+
+      <section id="skills" className="facts" data-room="about" data-range="0.825" aria-label="Skills and awards">
+        <div className="wrap pane">
+          <div>
+            <h3>What I work with</h3>
+            <Rows items={SKILLS.map(({ group, items }) => [group, items.join(', ')])} />
+          </div>
+          <div>
+            <h3>Awards</h3>
+            <Rows items={AWARDS.map(({ title, detail, date }) => [date, title, detail])} />
+          </div>
+        </div>
+      </section>
+    </div>
+  )
+}
