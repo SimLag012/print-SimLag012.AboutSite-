@@ -2,7 +2,6 @@
 // every refraction read the same function, so nothing needs an environment map.
 import * as THREE from 'three'
 import { caveGlsl } from './cave.js'
-import { portraitGlsl } from './portrait.js'
 
 export const FLOOR = -1.05
 const v3 = (v) => `vec3(${v.x.toFixed(5)}, ${v.y.toFixed(5)}, ${v.z.toFixed(5)})`
@@ -129,14 +128,12 @@ export const studioGlsl = /* glsl */ `
 
 const vertexShader = 'varying vec3 vDir; varying vec2 vUv; uniform mat4 uUnproject; void main() { vUv = uv; vec4 p = uUnproject * vec4(position.xy, 1.0, 1.0); vDir = p.xyz / p.w - cameraPosition; gl_Position = vec4(position.xy, 1.0, 1.0); }'
 
-export function createBackdrop(uniforms, cave, portrait) {
+export function createBackdrop(uniforms, cave) {
   const uUnproject = { value: new THREE.Matrix4() }
   const material = new THREE.ShaderMaterial({
-    vertexShader, uniforms: { ...uniforms, ...cave.uniforms, ...portrait.uniforms, uUnproject }, depthTest: false, depthWrite: false, toneMapped: false,
-    fragmentShader: `varying vec3 vDir; varying vec2 vUv; ${studioGlsl} ${caveGlsl} ${portraitGlsl} void main() {
-      // Alpha tells the glass where it has to look at this picture instead of working out the room.
-      vec4 c = portrait(cave(backdrop(cameraPosition, normalize(vDir)), vUv), vUv);
-      gl_FragColor = vec4(encode(c.rgb), c.a);
+    vertexShader, uniforms: { ...uniforms, ...cave.uniforms, uUnproject }, depthTest: false, depthWrite: false, toneMapped: false,
+    fragmentShader: `varying vec3 vDir; varying vec2 vUv; ${studioGlsl} ${caveGlsl} void main() {
+      gl_FragColor = vec4(encode(cave(backdrop(cameraPosition, normalize(vDir)), vUv)), 0.0);
     }`,
   })
   const mesh = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), material)

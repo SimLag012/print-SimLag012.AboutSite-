@@ -7,7 +7,6 @@ import { createChips } from './chips.js'
 import { createGlass } from './glass/index.js'
 import { createLight } from './light.js'
 import { createPlay } from './play.js'
-import { createPortrait } from './portrait.js'
 import { createPost } from './post.js'
 import { bufferSize, createFrameWatch, detectCave, detectQuality, firstStep, oversampling } from './quality.js'
 import { createRooms } from './rooms.js'
@@ -48,7 +47,7 @@ export function createWorld({ canvas, projects = [], quality, reducedMotion = fa
     parts = own
     try {
       onLoadProgress?.(0)
-      const cave = createCave({ renderer, detail: detectCave(renderer.getContext(), level), onChange: () => { still = false } }), portrait = createPortrait({ onChange: () => { still = false } }), backdrop = createBackdrop(studio, cave, portrait), light = createLight(play.uniforms, cave.uniforms)
+      const cave = createCave({ renderer, detail: detectCave(renderer.getContext(), level), onChange: () => { still = false } }), backdrop = createBackdrop(studio, cave), light = createLight(play.uniforms, cave.uniforms)
       const glass = createGlass({ renderer, projects, quality: level, reducedMotion, studio, play, onChange: () => { still = false } })
       const post = createPost(renderer, { quality: level, studio }), sparks = createSparks(), chips = createChips(studio)
       const body = createBody({ studio, reducedMotion, onReady: () => onBody?.(), onChange: () => { still = false } })
@@ -57,10 +56,10 @@ export function createWorld({ canvas, projects = [], quality, reducedMotion = fa
       rooms = createRooms(glass.stops, play.moods)
       camera.fov = path.fov
       scene.add(backdrop.mesh, body.object, glass.object, chips.mesh, sparks.points, light.object)
-      Object.assign(own, { cave, portrait, backdrop, light, body, glass, post, sparks, chips, dispose() {
+      Object.assign(own, { cave, backdrop, light, body, glass, post, sparks, chips, dispose() {
         own.gone = true
         scene.remove(backdrop.mesh, body.object, glass.object, chips.mesh, sparks.points, light.object)
-        for (const item of [cave, portrait, backdrop, light, body, glass, post, sparks, chips]) item.dispose()
+        for (const item of [cave, backdrop, light, body, glass, post, sparks, chips]) item.dispose()
       } })
       resize()
       onLoadProgress?.(0.4)
@@ -166,7 +165,7 @@ export function createWorld({ canvas, projects = [], quality, reducedMotion = fa
   }
 
   function render(delta, exact = reducedMotion) {
-    const { cave, portrait, backdrop, light, body, glass, post, sparks, chips } = parts
+    const { cave, backdrop, light, body, glass, post, sparks, chips } = parts
     const move = reducedMotion ? 0 : 1 - focus.t
     const shot = path.sample(progress, exact ? 1 : 1 - Math.exp(-delta * 6))
     studio.uRig.value.copy(path.place(camera, shot, {
@@ -191,9 +190,6 @@ export function createWorld({ canvas, projects = [], quality, reducedMotion = fa
     }
     chips.update(delta)
     glass.update({ time: clock, delta, progress, pointer: pointerGoal, shown: reveal > 0.2 })
-    // The blades open onto the portrait at the start of the page, and close over it on the way to the first project.
-    const { uIris, uLeave } = glass.uniforms
-    portrait.update(camera, progress > 0.3 ? 0 : ease(clamp((uIris.value - 0.45) / 0.5, 0, 1)) * (1 - ease(clamp(uLeave.value / 0.3, 0, 1))))
     renderer.info.reset()
     glass.prepare(camera, backdrop.mesh)
     post.uniforms.uReveal.value = ease(reveal)
