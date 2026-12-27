@@ -1,7 +1,7 @@
 // Public identity, contact links, skills and awards shown on the site.
 export const SITE = {
   name: 'Simone Laganà',
-  role: 'AI & Backend Developer',
+  role: 'AI Specialist & Backend Developer',
   location: 'Catania, Italy',
   intro: 'I am a student. I build backends, data tools and apps that use AI models, and I run a server at home.',
   githubUrl: 'https://github.com/SimLag012',
