@@ -42,7 +42,7 @@ export const skinGlsl = /* glsl */ `
   }
   // Every blade has the colour of its stop: five projects, about, contact.
   Skin blade(int i) {
-    vec3 c[7] = vec3[7](vec3(0.34, 0.78, 0.26), vec3(1.18, 0.52, 0.50), vec3(0.50, 0.58, 0.74), vec3(0.34, 0.68, 0.98), vec3(0.12, 0.54, 1.05), vec3(0.95, 0.95, 1.0), vec3(1.30, 0.62, 0.30));
+    vec3 c[7] = vec3[7](vec3(0.24, 0.90, 0.20), vec3(1.36, 0.34, 0.36), vec3(0.42, 0.40, 1.05), vec3(0.20, 0.74, 1.12), vec3(0.06, 0.40, 1.20), vec3(1.30, 1.02, 0.34), vec3(1.42, 0.50, 0.14));
     return Skin(c[i], vec3(0.0), vec2(0.0), 0.0);
   }
   // The rose core is what stays, the amber around it is what comes and goes.

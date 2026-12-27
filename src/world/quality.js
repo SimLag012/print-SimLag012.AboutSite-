@@ -9,10 +9,22 @@ const FULL = [{ effort: 1, scale: 1 }, { effort: 0.6, scale: 1 }, { effort: 0.3,
 const FINE = 3.7e6
 const STEPS = { high: [{ effort: 1, scale: 1, fine: true }, ...FULL], medium: [...FULL, { effort: 0.3, scale: 0.72 }], low: [...FULL, { effort: 0.3, scale: 0.72 }, { effort: 0.3, scale: 0.6 }] }
 
-export function detectQuality(gl) {
+function nameOf(gl) {
   const info = gl.getExtension('WEBGL_debug_renderer_info')
-  const name = String(gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER)).toLowerCase()
-  if (/swiftshader|llvmpipe|software|basic render/.test(name)) return 'low'
+  return String(gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER)).toLowerCase()
+}
+const software = (name) => /swiftshader|llvmpipe|software|basic render/.test(name)
+
+/** How the cave of the game is shown: 'full', 'light' for phones, or null for pictures of it. */
+export function detectCave(gl, quality) {
+  if (software(nameOf(gl))) return null
+  if (matchMedia('(pointer: coarse)').matches) return 'light'
+  return quality === 'low' ? null : 'full'
+}
+
+export function detectQuality(gl) {
+  const name = nameOf(gl)
+  if (software(name)) return 'low'
   if (matchMedia('(pointer: coarse)').matches) return /apple|adreno \(tm\) [78]|mali-g7[1-9]|immortalis|xclipse/.test(name) ? 'medium' : 'low'
   if (/radeon(\(tm\))? 610m|(u?hd) graphics/.test(name)) return 'low'
   if (/intel|radeon(\(tm\))? (graphics|vega|\d{3}m)|mali|adreno/.test(name) && !/arc/.test(name)) return 'medium'

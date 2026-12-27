@@ -9,21 +9,21 @@
   font-display: swap;
 }
 
-[data-room] { color-scheme: light; --page: #cbcacd; --ink: #121016; --muted: #3a3841; --accent: #5a34b8; }
-[data-room='afterfire'] { color-scheme: dark; --page: #37372a; --ink: #f8f4e8; --muted: #d2ccb6; --accent: #ffa45c; }
-[data-room='metashape'] { --page: #e0d3cd; --ink: #26110e; --muted: #5b3b33; --accent: #b8405a; }
-[data-room='homelab'] { color-scheme: dark; --page: #232730; --ink: #eef1f5; --muted: #b3bcc7; --accent: #f2b14c; }
-[data-room='urban-analyzer'] { --page: #aebdd0; --ink: #0b1822; --muted: #263849; --accent: #0d5593; }
-[data-room='stoneks'] { color-scheme: dark; --page: #17222d; --ink: #eef5fa; --muted: #b9c9d6; --accent: #f0914a; }
-[data-room='about'] { --page: #d9d8db; }
-[data-room='contact'] { --page: #e2b094; --ink: #2a0f08; --muted: #512616; --accent: #a3330d; }
+[data-room] { color-scheme: light; --page: #9cc4ee; --ink: #0d1020; --muted: #2c3450; --accent: #3a2fc4; }
+[data-room='afterfire'] { color-scheme: dark; --page: #1f4527; --ink: #f8f4e8; --muted: #cfd9bd; --accent: #ffa45c; }
+[data-room='metashape'] { --page: #f0b9a8; --ink: #2a0d0c; --muted: #5c2a24; --accent: #b01f45; }
+[data-room='homelab'] { color-scheme: dark; --page: #1b2150; --ink: #eef1fb; --muted: #b8c1e2; --accent: #f2b14c; }
+[data-room='urban-analyzer'] { --page: #8fc0ee; --ink: #07182a; --muted: #17344f; --accent: #0a4a8c; }
+[data-room='stoneks'] { color-scheme: dark; --page: #0c2a40; --ink: #eef7fc; --muted: #b4d0e2; --accent: #ff9340; }
+[data-room='about'] { --page: #f3dfae; --ink: #1c1406; --muted: #4d3d1c; --accent: #9a4a00; }
+[data-room='contact'] { --page: #f09a6c; --ink: #2a0c05; --muted: #55200f; --accent: #8c2106; }
 
 :root {
   --line: color-mix(in srgb, var(--ink) 28%, transparent);
   --note: 0.8125rem;
   --body: 1rem;
   --lead: clamp(1.125rem, 1.05rem + 0.4vw, 1.4375rem);
-  --poster: min(13.6vw, 44svh);
+  --poster: clamp(3rem, min(5.6vw, 13svh), 7.5rem);
   --huge: clamp(3.25rem, min(8.4vw, 19svh), 12rem);
   --firm: 520;
   --ease: cubic-bezier(0.22, 0.75, 0.25, 1); /* quick to answer, soft to stop: for everything that moves */
@@ -77,7 +77,7 @@ a:active { text-decoration-color: var(--accent); text-underline-offset: 0.1em; }
   margin-left: -0.05em;
   overflow-wrap: normal;
 }
-.intro h1 { font-size: var(--poster); font-weight: 640; line-height: 0.86; letter-spacing: -0.06em; white-space: nowrap; }
+.intro h1 { font-size: var(--poster); font-weight: 580; line-height: 1; letter-spacing: -0.04em; white-space: nowrap; }
 .work h3 a { text-decoration-color: transparent; text-decoration-thickness: 0.05em; text-underline-offset: 0.2em; }
 .work h3 a:hover { text-decoration-color: var(--accent); text-underline-offset: 0.1em; }
 [data-room='metashape'] :is(h1, h3) { font-weight: 420; }
@@ -96,9 +96,9 @@ a:active { text-decoration-color: var(--accent); text-underline-offset: 0.1em; }
 /* Home */
 .intro, .work, .contact { position: relative; isolation: isolate; }
 .still { position: absolute; z-index: -1; inset: 0 0 auto; width: 100%; height: min(100%, 100svh); object-fit: cover; mask-image: linear-gradient(#000 72%, transparent); }
-/* The name crosses the lower part of the blades and leaves their opening free, at any window shape. */
-.intro .pane, .scene .intro .pane { display: grid; grid-template-rows: auto 1fr; gap: 1.5rem; min-height: 100svh; padding-block: 51svh 2.5rem; }
-.intro .text { align-self: end; max-width: 27rem; }
+/* Name, role and introduction are one block at the foot of the screen, under the blades. */
+.intro .pane, .scene .intro .pane { display: grid; align-content: end; gap: 1rem; min-height: 100svh; padding-block: 51svh 3rem; }
+.intro .text { max-width: 27rem; }
 
 .work .pane { display: grid; align-content: end; gap: 1.5rem var(--gutter); padding-block: var(--space); }
 .work .still { height: 74svh; }
@@ -130,6 +130,10 @@ a:active { text-decoration-color: var(--accent); text-underline-offset: 0.1em; }
 
 .about .pane { display: grid; gap: 1.5rem var(--gutter); padding-block: var(--space); }
 .about .portrait { width: clamp(7rem, 16vw, 15rem); }
+/* A disc in the colours of the blades. The hair stands out over it, the shoulders end with it. */
+.portrait { position: relative; overflow: hidden; border-radius: 0 0 50% 50%; }
+.portrait::before { content: ''; position: absolute; inset: 12% 6% 0; border-radius: 50%; background: linear-gradient(200deg, #ff8a4c, #f0506a 45%, #5a56e8); }
+.portrait img { position: relative; width: 100%; mask-image: radial-gradient(circle at 50% 56%, #000 43.8%, transparent 44.2%), linear-gradient(#000 56%, transparent 56%); }
 .facts .pane { display: grid; gap: 3rem var(--gutter); padding-bottom: var(--space); }
 .facts h3 { margin-bottom: 1rem; font-size: var(--lead); }
 
@@ -156,9 +160,9 @@ a:active { text-decoration-color: var(--accent); text-underline-offset: 0.1em; }
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 @media (max-width: 47.99rem) {
-  :root { --poster: min(26.5vw, 24svh); --huge: min(13.2vw, 7rem); }
-  .intro h1 span { display: block; }
+  :root { --poster: min(12vw, 4.5rem); --huge: min(13.2vw, 7rem); }
   .work .still { height: 52svh; }
+  :is(.intro, .contact) .still { object-position: 76% 50%; }
   :root:not(.scene) .work:has(.still) .pane { padding-top: 43svh; }
 }
 @media (min-width: 48rem) {
@@ -467,8 +471,8 @@ a:active { text-decoration-color: var(--accent); text-underline-offset: 0.1em; }
   .services button::before { top: 0.8rem; }
 }
 @media (max-height: 34rem) and (min-width: 48rem) {
-  :root { --poster: min(13.6vw, 24svh); --huge: min(10.8vw, 20svh); }
-  .intro .pane, .scene .intro .pane { gap: 0.75rem; padding-block: 46svh 1rem; }
+  :root { --poster: min(6vw, 14svh); --huge: min(10.8vw, 20svh); }
+  .intro .pane, .scene .intro .pane { gap: 0.5rem; padding-block: 3.25rem 1rem; }
   .scene .pane { padding-block: 3.25rem 0.75rem; }
   .scene .work .pane { gap: 0.5rem; }
   .scene .work .text { font-size: 0.875rem; }

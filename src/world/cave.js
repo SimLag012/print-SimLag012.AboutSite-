@@ -1,9 +1,14 @@
-// The cave of the game behind the glass: the real place in 3D, or screenshots of it on phones and small graphics cards.
+// The cave of the game behind the glass: the real place in 3D, or screenshots of it on small graphics cards and slow phones.
 // It opens like two eyelids, brightest around the glass and dark behind the text.
 import * as THREE from 'three'
 
+const STACKED = 0.4 // from this half width of the window, the text stands above and below the glass instead of beside it
+const BAND = 1.75 // the cave reaches this many half heights of the window up and down, when the text is stacked
+const PATIENCE = 90, TOO_SLOW = 1 / 22 // frames on a phone that are judged together, and the mean time from which pictures are better
+
 export const caveGlsl = /* glsl */ `
   uniform sampler2D uCave[2]; uniform float uCaveTurn, uCaveOpen, uCaveDeep, uScreen; uniform vec4 uCaveWindow; uniform vec2 uCaveDrift;
+  const float STACKED = ${STACKED.toFixed(2)}, BAND = ${BAND.toFixed(2)};
   const float PICTURE = 1.5525; // width by height of the screenshots
   vec3 cave(vec3 room, vec2 at) {
     if (uCaveOpen <= 0.0) return room;
@@ -22,18 +27,23 @@ export const caveGlsl = /* glsl */ `
     vec3 c = mix(texture2D(uCave[0], p + 0.5).rgb, texture2D(uCave[1], p + 0.5).rgb, uCaveTurn);
     float away = at.x - uCaveWindow.x, beside = away * (uCaveWindow.x < 0.5 ? 1.0 : -1.0) / uCaveWindow.z; // from 1 the text begins
     float far = length((at - uCaveWindow.xy) / uCaveWindow.zw), near = uCaveDeep > 0.5 ? smoothstep(1.2, 0.35, beside) : smoothstep(1.55, 0.7, far);
+    // Stacked: the whole width belongs to the cave, and it fades towards the text above and below.
+    float tall = uCaveDeep * step(STACKED, uCaveWindow.z), over = abs(at.y - uCaveWindow.y) / uCaveWindow.w;
+    near = mix(near, smoothstep(1.5, 0.95, over), tall);
+    edge *= mix(1.0, smoothstep(BAND, 1.1, over), tall);
     float lids = smoothstep(0.0, 0.3, uCaveOpen * 2.2 - abs(at.y - uCaveWindow.y) * 1.4 - 0.5 * away * away);
     float foot = smoothstep(uCaveWindow.y - uCaveWindow.w * 1.15, uCaveWindow.y - uCaveWindow.w * 0.55, at.y); // the invitation stands there
-    float head = smoothstep(0.90, 0.96, at.y), free = smoothstep(1.02, 0.55, uCaveDeep > 0.5 ? beside : far) * foot * (1.0 - head);
-    c *= mix(0.12, 0.92, near) * mix(0.35, 1.0, foot);
+    float head = smoothstep(0.90, 0.96, at.y), free = mix(smoothstep(1.02, 0.55, uCaveDeep > 0.5 ? beside : far), smoothstep(1.02, 0.86, over), tall) * foot * (1.0 - head);
+    c = max(mix(vec3(dot(c, vec3(0.2126, 0.7152, 0.0722))), c, 1.22), 0.0) * mix(0.12, 1.22, near) * mix(0.35, 1.0, foot);
     // The visitor can turn anything behind the text, so its brightness has a ceiling there that keeps the text readable.
     c /= 1.0 + dot(c, vec3(0.2126, 0.7152, 0.0722)) / (0.06 * pow(50.0, free));
     return mix(room, c, lids * edge);
   }
 `
 
-/** deep: in 3D. */
-export function createCave({ renderer, deep, onChange }) {
+/** detail: 'full' or 'light' for the cave in 3D, null for pictures. */
+export function createCave({ renderer, detail, onChange }) {
+  let deep = detail !== null, frames = 0, spent = 0
   const nothing = new THREE.DataTexture(new Uint8Array([0, 0, 0, 255]), 1, 1)
   nothing.needsUpdate = true
   const uniforms = {
@@ -58,8 +68,20 @@ export function createCave({ renderer, deep, onChange }) {
 
   function enter() {
     loading = true
-    const fail = (error) => { console.error('The cave in 3D could not load, showing pictures of it.', error); deep = false; leave(); onChange() }
-    import('./cavern.js').then(({ createCavern }) => { if (loading && !disposed) cavern = createCavern({ renderer, onReady: onChange, onError: fail }) }).catch(fail)
+    const fail = (error) => { console.error('The cave in 3D could not load, showing pictures of it.', error); toPictures() }
+    import('./cavern.js').then(({ createCavern }) => { if (loading && !disposed) cavern = createCavern({ renderer, light: detail === 'light', onReady: onChange, onError: fail }) }).catch(fail)
+  }
+  function toPictures() {
+    deep = false
+    leave()
+    onChange()
+  }
+  // A phone that cannot keep up goes back to the pictures, and stays there.
+  function judge(delta) {
+    spent += delta
+    if (++frames < PATIENCE) return
+    if (spent / frames > TOO_SLOW) toPictures()
+    frames = spent = 0
   }
   function leave() {
     loading = false
@@ -97,10 +119,12 @@ export function createCave({ renderer, deep, onChange }) {
       uCaveDeep.value = deep ? 1 : 0
       if (!deep) showPicture(view)
       else if (cavern?.ready() && open > 0) {
-        centre.set(uCaveWindow.value.x * 2 - 1, uCaveWindow.value.y * 2 - 1)
-        cavern.render({ place, person, look, centre, time, delta })
+        const { x, y, z, w } = uCaveWindow.value
+        centre.set(x * 2 - 1, y * 2 - 1)
+        cavern.render({ place, person, look, centre, time, delta, band: z >= STACKED ? [y - w * BAND, y + w * BAND] : null })
         uCave.value = [cavern.texture, cavern.texture]
         uCaveTurn.value = 1
+        if (detail === 'light' && delta < 1) judge(delta)
       }
       uCaveOpen.value = (deep ? cavern?.ready() : shown) ? open : 0
     },

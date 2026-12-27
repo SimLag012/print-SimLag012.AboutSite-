@@ -1,4 +1,4 @@
-import avatar from '../assets/profile_avatar.webp'
+import portrait from '../assets/portrait.webp'
 import { Figure, Links, Meta, Rows, Still } from '../components/ProjectParts'
 import { projects } from '../data/projects'
 import { ABOUT, AWARDS, SITE, SKILLS } from '../data/site'
@@ -56,7 +56,7 @@ export default function Home({ inert }) {
       <section id="about" className="about" data-room="about" data-range="0.75" aria-labelledby="about-title">
         <div className="wrap pane">
           <h2 id="about-title">About</h2>
-          <img className="portrait" src={avatar} alt={`Portrait of ${SITE.name}`} width="480" height="480" loading="lazy" />
+          <div className="portrait"><img src={portrait} alt={`Portrait of ${SITE.name}`} width="480" height="480" loading="lazy" /></div>
           <div className="prose lead">
             {ABOUT.map((text) => <p key={text}>{text}</p>)}
           </div>

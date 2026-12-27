@@ -12,7 +12,9 @@ const CELL = 5, LOW = [138, -5, -178] // the grid of the light, as in the tool
 const SHELL = 100 // blocks longer than this are the outer walls: they cast no shadow, so that light comes in
 const SUN = new THREE.Vector3(-0.558, 0.728, -0.399)
 const HALL = new THREE.Vector3(312, 40, 10)
-const FOV = 62, PACE = 95 // studs per second from one place to the next
+const FOV = 62, ACROSS = 58 // degrees up and down, and the least from side to side on an upright screen
+const LIGHT_PIXELS = 1.1e6 // of the picture on a phone
+const PACE = 95 // studs per second from one place to the next
 const NEAR = 10.5 // studs between the visitor and the person they talk to
 // Where the visitor stands and what they look at, in the order of PLACES.
 const VIEWS = [
@@ -246,10 +248,10 @@ const pointFragment = /* glsl */ `
 `
 
 /** Loads at once. onReady is called when it can be drawn, onError when it cannot. */
-export function createCavern({ renderer, onReady, onError }) {
+export function createCavern({ renderer, light = false, onReady, onError }) {
   const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(FOV, 1, 1, 700), size = new THREE.Vector2()
   scene.background = new THREE.Color(0.027, 0.075, 0.12) // the colour that far things fade to
-  const target = new THREE.WebGLRenderTarget(1, 1, { samples: 4, colorSpace: THREE.SRGBColorSpace })
+  const target = new THREE.WebGLRenderTarget(1, 1, { samples: light ? 2 : 4, colorSpace: THREE.SRGBColorSpace })
   const uniforms = { uPalette: { value: null }, uLight: { value: null }, uGrid: { value: new THREE.Vector3() }, uSun: { value: SUN }, uShade: { value: null }, uSunView: { value: new THREE.Matrix4() }, uTime: { value: 0 }, uScale: { value: 1 }, uPlace: { value: 0 } }
   const paint = (defines) => new THREE.ShaderMaterial({ uniforms, defines, vertexShader: vertex, fragmentShader: fragment, side: THREE.DoubleSide, toneMapped: false })
   const still = paint({}), moving = paint({ MOVES: 1 })
@@ -329,7 +331,7 @@ export function createCavern({ renderer, onReady, onError }) {
     view.lookAt(HALL)
     view.updateMatrixWorld()
     uniforms.uSunView.value.multiplyMatrices(view.projectionMatrix, view.matrixWorldInverse)
-    const shade = new THREE.WebGLRenderTarget(2048, 2048, { depthTexture: new THREE.DepthTexture(2048, 2048, THREE.UnsignedIntType) })
+    const wide = light ? 1024 : 2048, shade = new THREE.WebGLRenderTarget(wide, wide, { depthTexture: new THREE.DepthTexture(wide, wide, THREE.UnsignedIntType) })
     const cast = (defines) => new THREE.ShaderMaterial({ uniforms, defines, side: THREE.DoubleSide, vertexShader: `${instance} void main() {
       prepare(); vec3 s = aSize * 655.34; gl_Position = max(s.x, max(s.y, s.z)) > ${SHELL.toFixed(1)} || aKind.y > 1.5 && aKind.y < 4.5 || rides() ? vec4(2.0, 2.0, 2.0, 1.0) : projectionMatrix * viewMatrix * vec4(world(), 1.0); }`,
       fragmentShader: 'void main() { gl_FragColor = vec4(1.0); }' })
@@ -365,7 +367,7 @@ export function createCavern({ renderer, onReady, onError }) {
       for (const person of PEOPLE) {
         if (person.place !== now.place) continue
         spot.copy(person.head).setY(person.head.y + 0.3).project(camera)
-        const reach = Math.max(0.045, 2.6 / camera.position.distanceTo(person.head) / Math.tan(FOV * Math.PI / 360))
+        const reach = Math.max(light ? 0.07 : 0.045, 2.6 / camera.position.distanceTo(person.head) / Math.tan(camera.fov * Math.PI / 360))
         const away = spot.z < 1 ? Math.hypot((spot.x - x) * camera.aspect, (spot.y - y) * 0.7) / reach : 9
         if (away < best) { best = away; found = person }
       }
@@ -373,7 +375,7 @@ export function createCavern({ renderer, onReady, onError }) {
     },
     // look: how far the visitor has turned and tilted their head, in radians. person: who they talk to, a number in this place, or null.
     // centre: middle of the free space, -1..1 on the screen.
-    render({ place, person, look, centre, time, delta }) {
+    render({ place, person, look, centre, time, delta, band }) {
       const jump = now.place === null || delta > 1, fixed = person === null ? VIEWS[place] : PEOPLE.find((one) => one.place === place && one.index === person).view
       if (place !== now.place || person !== now.person) {
         if (fixed) goal.copy(fixed.eye)
@@ -400,8 +402,14 @@ export function createCavern({ renderer, onReady, onError }) {
       const sway = jump ? 0 : person === null ? 1 : 0.4
       camera.rotation.set(now.tilt + 0.010 * sway * Math.sin(time * 0.31), now.turn + 0.035 * sway * Math.sin(time * 0.17), 0, 'YXZ')
       renderer.getDrawingBufferSize(size)
-      target.setSize(size.x, size.y)
       camera.aspect = size.x / size.y
+      const share = band ? Math.min(1, band[1]) - Math.max(0, band[0]) : 1
+      if (light) size.multiplyScalar(Math.min(1, Math.sqrt(LIGHT_PIXELS / (size.x * size.y * share)))).round()
+      target.setSize(size.x, size.y)
+      // Only the part between the texts is drawn.
+      target.scissorTest = Boolean(band)
+      if (band) target.scissor.set(0, Math.floor(Math.max(0, band[0]) * size.y), size.x, Math.ceil(share * size.y) + 1)
+      camera.fov = Math.min(100, Math.max(FOV, Math.atan(Math.tan(ACROSS * Math.PI / 360) / camera.aspect) * 360 / Math.PI))
       camera.updateProjectionMatrix()
       camera.projectionMatrix.elements[8] = -centre.x
       camera.projectionMatrix.elements[9] = -centre.y
