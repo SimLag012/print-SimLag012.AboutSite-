@@ -91,7 +91,11 @@ a:active { text-decoration-color: var(--accent); text-underline-offset: 0.1em; }
 .site-header a { display: inline-block; padding-block: 0.3rem; text-decoration-color: transparent; }
 .site-header a:hover { text-decoration-color: var(--accent); }
 .site-name { font-weight: var(--firm); }
-.site-header nav { display: flex; flex-wrap: wrap; gap: 0 clamp(0.8rem, 2vw, 1.75rem); }
+.site-header .pages { display: flex; flex-wrap: wrap; gap: 0 clamp(0.8rem, 2vw, 1.75rem); }
+.languages { display: flex; margin: -1rem 0 0 -0.35rem; color: var(--muted); font-size: var(--note); }
+.languages a { display: inline-block; min-width: 1.75rem; padding: 0.3rem 0.25rem; text-align: center; text-decoration-color: transparent; }
+.languages a:hover, .languages a[aria-current] { text-decoration-color: var(--accent); }
+.languages a[aria-current] { font-weight: var(--firm); }
 
 /* Home */
 .intro, .work, .contact { position: relative; isolation: isolate; }
@@ -394,6 +398,8 @@ a:active { text-decoration-color: var(--accent); text-underline-offset: 0.1em; }
   .scene .about .view { grid-area: 1 / 1 / 2 / -1; min-height: 12rem; }
 }
 @media (max-width: 34rem) {
+  /* One line in every language. Both links are also under Contact. */
+  .site-header .away { display: none; }
   .scene { --header: 5.25rem; }
   .scene .work .pane { gap: 0.6rem; font-size: 0.9375rem; }
   .scene .work .lead { font-size: 1rem; }
@@ -422,6 +428,11 @@ a:active { text-decoration-color: var(--accent); text-underline-offset: 0.1em; }
   .services span { display: none; }
   .services .open span { display: block; position: absolute; bottom: 0.25rem; left: 0; min-height: 2.7em; }
 }
+/* Narrow phones, where the longer languages take one more line. */
+@media (max-width: 24rem) {
+  .scene .work .pane { grid-template-rows: auto minmax(8.5rem, 1fr) auto auto auto; }
+  .map { max-height: 15svh; }
+}
 @media (min-width: 64rem) {
   .scene .project { left: auto; width: 608px; } /* PANEL in src/world/camera.js */
   /* The panel is drawn out of the glass at its side, and goes back into it. */
@@ -447,6 +458,7 @@ a:active { text-decoration-color: var(--accent); text-underline-offset: 0.1em; }
   .scene :is(.about, .facts) .view { position: absolute; inset: 16svh 5rem 16svh max(42%, 33rem); }
   .scene .about .pane { grid-template-columns: minmax(0, 21rem); }
   .scene .about .portrait { grid-row: 1; }
+  .scene .about h2 { white-space: nowrap; }
   .scene .facts .pane { grid-template-columns: minmax(0, 27rem); gap: 2rem; }
   .scene .facts .rows > div { grid-template-columns: 8.5rem minmax(0, 1fr); padding-block: 0.5rem; }
 }
@@ -467,6 +479,9 @@ a:active { text-decoration-color: var(--accent); text-underline-offset: 0.1em; }
   .scene .work .lead { font-size: 1.0625rem; }
   .scene .play { gap: 0.4rem; }
   .fire .year { --chart: 3.25rem; }
+  .scene .about .pane { grid-template-columns: minmax(0, 24rem); gap: 1rem; }
+  .scene .about .portrait { width: 6rem; }
+  .scene .about .prose { font-size: 1rem; }
   .services button { padding-block: 0.3rem; }
   .services button::before { top: 0.8rem; }
 }

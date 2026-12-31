@@ -1,4 +1,5 @@
 import { stills } from '../data/stills'
+import { useI18n } from '../i18n'
 
 /** The glass as a picture. The still page shows it; the 3D scene hides it and never downloads it. */
 export function Still({ room, eager = false }) {
@@ -7,6 +8,7 @@ export function Still({ room, eager = false }) {
 }
 
 export function Figure({ project, link = false }) {
+  const { to } = useI18n()
   const { image } = project
   if (!image) return null
   const picture = (
@@ -15,33 +17,33 @@ export function Figure({ project, link = false }) {
   return (
     <figure className="figure">
       {/* The title already links to the page, so the picture stays out of the tab order. */}
-      {link ? <a href={`/work/${project.slug}`} tabIndex={-1}>{picture}</a> : picture}
+      {link ? <a href={to(`/work/${project.slug}`)} tabIndex={-1}>{picture}</a> : picture}
       {image.credit && <figcaption className="note">{image.credit}</figcaption>}
     </figure>
   )
 }
 
 export function Links({ project, details = false }) {
+  const { t, to } = useI18n()
   if (!details && !project.links.length) return null
   return (
     <ul className="links">
-      {details && <li><a href={`/work/${project.slug}`}>More about {project.title}</a></li>}
+      {details && <li><a href={to(`/work/${project.slug}`)}>{t.project.more(project.title)}</a></li>}
       {project.links.map(({ label, href }) => <li key={href}><a href={href}>{label}</a></li>)}
     </ul>
   )
 }
 
-const QUESTIONS = { why: 'Why I made it', hardest: 'The hardest part', proud: 'What I am proud of' }
-
-/** The owner's own words. Nothing is rendered until they are written in src/data/projects.js. */
+/** The owner's own words. Nothing is rendered until `personal: { why, hardest, proud }` is written for the project in src/i18n/. */
 export function Personal({ project }) {
-  const answers = Object.entries(QUESTIONS).filter(([key]) => project.personal[key])
+  const { t } = useI18n()
+  const answers = ['why', 'hardest', 'proud'].filter((key) => project.personal?.[key])
   if (!answers.length) return null
   return (
     <dl className="wrap personal">
-      {answers.map(([key, question]) => (
+      {answers.map((key) => (
         <div key={key}>
-          <dt>{question}</dt>
+          <dt>{t.project[key]}</dt>
           <dd>{project.personal[key]}</dd>
         </div>
       ))}

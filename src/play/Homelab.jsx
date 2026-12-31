@@ -1,15 +1,17 @@
 import { useRef, useState } from 'react'
 import { Rows } from '../components/ProjectParts'
 import { SERVICES } from '../data/homelab'
+import { useI18n } from '../i18n'
 import { remember } from './bus'
 import Glass from './Glass'
 import { usePlay } from './usePlay'
 
 const LAST = SERVICES.length - 1
-const names = SERVICES.map(({ name }) => name)
 const slabOf = (i) => LAST - i // the first service is the slab on top
 
 export default function Homelab({ slug, cue }) {
+  const { t: { services: t } } = useI18n()
+  const names = SERVICES.map(({ id }) => t[id][0])
   const [awake, setAwake] = useState([])
   const [open, setOpen] = useState(-1)
   const played = useRef(false)
@@ -36,18 +38,18 @@ export default function Homelab({ slug, cue }) {
 
   return (
     <>
-      <Glass cue={awake.length < running ? cue : 'Good night'} onCue={() => (nextAsleep < 0 ? (setAwake([]), setOpen(-1)) : wake(nextAsleep))} />
+      <Glass cue={awake.length < running ? cue : t.night} onCue={() => (nextAsleep < 0 ? (setAwake([]), setOpen(-1)) : wake(nextAsleep))} />
       <ul className="play services">
-        {SERVICES.map(({ name, text, planned }, i) => (
-          <li key={name} className={[awake.includes(i) && 'awake', open === i && 'open', planned && 'planned'].filter(Boolean).join(' ')}>
+        {SERVICES.map(({ id, planned }, i) => (
+          <li key={id} className={[awake.includes(i) && 'awake', open === i && 'open', planned && 'planned'].filter(Boolean).join(' ')}>
             <button type="button" aria-pressed={open === i} onClick={() => wake(i)}>
-              <b>{name}</b>
-              <span>{text}</span>
+              <b>{t[id][0]}</b>
+              <span>{t[id][1]}</span>
             </button>
           </li>
         ))}
       </ul>
-      <div className="told"><Rows items={SERVICES.map(({ name, text }) => [name, text])} /></div>
+      <div className="told"><Rows items={SERVICES.map(({ id }) => t[id])} /></div>
     </>
   )
 }

@@ -1,5 +1,6 @@
 import { useId, useRef, useState } from 'react'
 import data from '../data/forecast.json'
+import { useI18n } from '../i18n'
 import { remember } from './bus'
 import Glass from './Glass'
 import Range from './Range'
@@ -10,7 +11,7 @@ const every = rows.flatMap(({ fat }) => fat)
 const [least, most] = [Math.min(...every), Math.max(...every)]
 const weights = rows.flatMap(({ weight }) => weight)
 const [low, high] = [Math.min(...weights) - 1, Math.max(...weights) + 1]
-const START = rows.findIndex(({ change }) => change === -300)
+const START = rows.findIndex(({ change }) => change === -300), last = rows[START].weight.at(-1)
 
 const at = (series, day) => {
   const i = Math.min(Math.floor(day / step), series.length - 2)
@@ -34,13 +35,10 @@ function Year({ plan, day, children }) {
   )
 }
 
-const LABEL = 'An illustration from the entered measures, not a prediction of how a person will look.'
-
-const Source = ({ figure }) => (
-  <p className="note">
-    Real output of MetaShape’s engine for an invented adult ({person.weight} kg, {person.height} cm, {person.age} years). Not medical advice.{figure && ` ${LABEL}`}
-  </p>
-)
+function Source({ figure }) {
+  const { t: { body: t } } = useI18n()
+  return <p className="note">{t.source(person.weight, person.height, person.age)}{figure && ` ${t.illustration}`}</p>
+}
 
 // The formula that MetaShape uses when no body fat is entered (Deurenberg and others, 1991).
 const fatShare = ({ sex, age, height, weight }) => 1.2 * weight / (height / 100) ** 2 + 0.23 * age - (sex === 'male' ? 16.2 : 5.4)
@@ -59,6 +57,7 @@ function Choice({ label, options, value, onChange }) {
 }
 
 function Measures({ body, onChange }) {
+  const { t: { body: t } } = useI18n()
   const { sex, height, weight } = body, [least, most] = limits(height)
   const change = (next) => {
     const now = { ...body, ...next }, [low, high] = limits(now.height)
@@ -66,21 +65,22 @@ function Measures({ body, onChange }) {
   }
   return (
     <div className="figure-of">
-      <Choice label="Sex" options={[['female', 'Woman'], ['male', 'Man']]} value={sex} onChange={(next) => change({ sex: next })} />
+      <Choice label={t.sex} options={[['female', t.female], ['male', t.male]]} value={sex} onChange={(next) => change({ sex: next })} />
       <label className="dial">
-        <span>Height <b>{height} cm</b></span>
-        <Range label="Height" text={`${height} centimetres`} min="150" max="200" value={height} onChange={(next) => change({ height: next })} />
+        <span>{t.height} <b>{height} cm</b></span>
+        <Range label={t.height} text={t.centimetres(height)} min="150" max="200" value={height} onChange={(next) => change({ height: next })} />
       </label>
       <label className="dial">
-        <span>Weight <b>{weight} kg</b></span>
-        <Range label="Weight" text={`${weight} kilograms`} min={least} max={most} value={weight} onChange={(next) => change({ weight: next })} />
+        <span>{t.weight} <b>{weight} kg</b></span>
+        <Range label={t.weight} text={t.kilograms(weight)} min={least} max={most} value={weight} onChange={(next) => change({ weight: next })} />
       </label>
-      <p className="note">{LABEL} Adults only, shown at {body.age} years, with body fat from a formula.</p>
+      <p className="note">{t.illustration} {t.adults(body.age)}</p>
     </div>
   )
 }
 
 export default function MetaShape({ slug, cue }) {
+  const { t: { body: t }, number } = useI18n()
   const [row, setRow] = useState(START)
   const [day, setDay] = useState(0)
   const [figure, setFigure] = useState(false) // the realistic body has arrived
@@ -109,32 +109,32 @@ export default function MetaShape({ slug, cue }) {
     onStory: (share) => { if (!played.current) setDay(Math.round(Math.min(Math.max((share - 0.15) / 0.75, 0), 1) * days)) },
   })
 
-  const energy = `${(balance + plan.change).toLocaleString('en')} kcal a day`
-  const compared = plan.change === 0 ? 'as much as this body uses' : `${Math.abs(plan.change)} ${plan.change < 0 ? 'less' : 'more'} than this body uses at first`
+  const energy = t.energy(number(balance + plan.change))
+  const compared = plan.change === 0 ? t.same : t[plan.change < 0 ? 'less' : 'more'](Math.abs(plan.change))
 
   return (
     <>
-      <Glass cue={trying ? 'Turn the figure' : cue} onCue={() => (trying ? setTurn(turn + Math.PI / 4) : touch(day >= days ? 0 : day + 30))} />
+      <Glass cue={trying ? t.turn : cue} onCue={() => (trying ? setTurn(turn + Math.PI / 4) : touch(day >= days ? 0 : day + 30))} />
       <div className="play forecast">
-        {figure && <Choice label="What to look at" options={[['year', 'A year'], ['body', 'Your measures']]} value={mode} onChange={setMode} />}
+        {figure && <Choice label={t.look} options={[['year', t.year], ['body', t.measures]]} value={mode} onChange={setMode} />}
         {trying ? <Measures body={body} onChange={setBody} /> : (<>
         <p className="readout" aria-live="off">
-          <span>Day <b>{day}</b></span>
-          <span><b>{weight.toFixed(1)}</b> kg</span>
-          <span className="value">fat <b>{fat.toFixed(1)}</b> kg</span>
+          <span>{t.day} <b>{day}</b></span>
+          <span><b>{number(weight, 1)}</b> kg</span>
+          <span className="value">{t.fat} <b>{number(fat, 1)}</b> kg</span>
         </p>
         <Year plan={plan} day={day}>
-          <Range label="Day of the forecast" text={`Day ${day}: ${weight.toFixed(1)} kilograms, of which ${fat.toFixed(1)} fat`} min="0" max={days} value={day} onChange={touch} />
+          <Range label={t.dayLabel} text={t.dayText(day, number(weight, 1), number(fat, 1))} min="0" max={days} value={day} onChange={touch} />
         </Year>
         <label className="dial">
-          <span>Eat <b>{energy}</b>, {compared}</span>
-          <Range label="Energy eaten per day" text={`${energy}, ${compared}`} min="0" max={rows.length - 1} value={row} onChange={(next) => { played.current = true; setRow(next) }} />
+          <span>{t.eat} <b>{energy}</b>, {compared}</span>
+          <Range label={t.energyLabel} text={`${energy}, ${compared}`} min="0" max={rows.length - 1} value={row} onChange={(next) => { played.current = true; setRow(next) }} />
         </label>
         <Source figure={figure} />
         </>)}
       </div>
       <div className="told">
-        <p>{Math.abs(rows[START].change)} kcal a day less than this body uses at first: from {person.weight} kg to {rows[START].weight.at(-1)} kg in {days} days.</p>
+        <p>{t.told(Math.abs(rows[START].change), person.weight, number(last, Number.isInteger(last) ? 0 : 1), days)}</p>
         <Year plan={rows[START]} day={days} />
         <Source />
       </div>

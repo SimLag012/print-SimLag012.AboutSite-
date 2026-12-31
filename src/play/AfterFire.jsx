@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import data from '../data/rhodes.json'
+import { useI18n } from '../i18n'
 import { BURN } from '../world/pace'
 import { remember } from './bus'
 import Glass from './Glass'
@@ -16,7 +17,6 @@ const { steps, outline, size: [width, height] } = data
 const FIRST = steps.findIndex(({ date }) => date > data.start)
 const LAST = steps.length - 1
 const time = (date) => new Date(date + 'T00:00:00Z').getTime()
-const day = (date, options = { day: 'numeric', month: 'long', year: 'numeric' }) => new Date(time(date)).toLocaleDateString('en-GB', { ...options, timeZone: 'UTC' })
 
 // Some dates have no usual value. The glass then uses the middle of its neighbours; the text says nothing.
 const usualAt = (i) => steps[i].usual ?? (steps[i - 1].usual + steps[i + 1].usual) / 2
@@ -53,20 +53,21 @@ function Cells({ index }) {
 }
 
 function Map({ at, photo, cut, onCut, burnt }) {
+  const { t: { fire: t }, date: day } = useI18n()
   return (
     <div className="map" style={{ '--cut': `${cut}%` }}>
-      <img src={before.src} alt={`Satellite photo of inland Rhodes on ${day(before.date)}, before the fire: green hills around a lake.`} width={width} height={height} loading="lazy" decoding="async" />
+      <img src={before.src} alt={t.altBefore(day(before.date))} width={width} height={height} loading="lazy" decoding="async" />
       {burnt && <Cells index={FIRST - 2} />}
       <div className="after">
         {after.map(({ date, src }) => (
-          <img key={date} className={date === photo.date ? 'shown' : ''} src={src} alt={date === photo.date ? `The same place on ${day(date)}. A wide grey scar crosses the hills.` : ''} width={width} height={height} loading="lazy" decoding="async" />
+          <img key={date} className={date === photo.date ? 'shown' : ''} src={src} alt={date === photo.date ? t.altAfter(day(date)) : ''} width={width} height={height} loading="lazy" decoding="async" />
         ))}
         {burnt && <Cells index={at} />}
       </div>
       <svg className="outline" viewBox={`0 0 ${width} ${height}`} preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path d={outline} /></svg>
-      <span className="tag">Photo {short(before.date)}</span>
-      <span className="tag right">Photo {short(photo.date)}</span>
-      <Range className="divider" label="Divider between the photo before the fire and the photo after it" text={`${cut}% before the fire`} min="0" max="100" value={cut} onChange={onCut} disabled={!burnt} />
+      <span className="tag">{t.photo(day(before.date, 'short'))}</span>
+      <span className="tag right">{t.photo(day(photo.date, 'short'))}</span>
+      <Range className="divider" label={t.divider} text={t.dividerAt(cut)} min="0" max="100" value={cut} onChange={onCut} disabled={!burnt} />
       <i className="handle" />
     </div>
   )
@@ -85,32 +86,30 @@ function Year({ now, children }) {
   )
 }
 
-const Source = () => (
-  <p className="note">
-    Outline, colours and figures from AfterFire: {data.burnedKm2} km² burned, greenness as MODIS NDVI. Photos: NASA HLS, contains modified Copernicus Sentinel data.
-  </p>
-)
-
-const short = (date) => day(date, { day: 'numeric', month: 'short', year: 'numeric' })
-const say = ({ date, value, usual }) => `${day(date)}. Greenness ${value.toFixed(2)}${usual ? `, usual for the season ${usual.toFixed(2)}` : ''}.`
+function Source() {
+  const { t, number } = useI18n()
+  return <p className="note">{t.fire.source(number(data.burnedKm2, 1))}</p>
+}
 
 function Measured({ step: { date, value, usual } }) {
+  const { t: { fire: t }, date: day, number } = useI18n()
   return (
     <>
-      {day(date)}. <span className="legend">Greenness {value.toFixed(2)}</span>
-      {usual && <>, <span className="legend usual">usual for the season {usual.toFixed(2)}</span></>}.{' '}
+      {day(date)}. <span className="legend">{t.greenness(number(value, 2))}</span>
+      {usual && <>, <span className="legend usual">{t.usual(number(usual, 2))}</span></>}.{' '}
     </>
   )
 }
 
 /** The still page: the same fire without the controls. */
 function Told() {
+  const { t: { fire: t }, date: day } = useI18n()
   return (
     <div className="told">
       <div className="pair">
         {[before, after[0]].map(({ date, src }) => (
           <figure key={date}>
-            <img src={src} alt={date === before.date ? 'Satellite photo of inland Rhodes: green hills around a lake.' : 'The same hills with a wide grey scar.'} width={width} height={height} loading="lazy" decoding="async" />
+            <img src={src} alt={date === before.date ? t.altBefore(day(date)) : t.altAfter(day(date))} width={width} height={height} loading="lazy" decoding="async" />
             <figcaption className="note">{day(date)}</figcaption>
           </figure>
         ))}
@@ -123,6 +122,7 @@ function Told() {
 }
 
 export default function AfterFire({ slug, cue }) {
+  const { t: { fire: t }, date: day, number } = useI18n()
   const [fires, setFires] = useState([])
   const [done, setDone] = useState(false)
   const [at, setAt] = useState(FIRST)
@@ -182,11 +182,13 @@ export default function AfterFire({ slug, cue }) {
     else if (at === LAST) restart()
     else move(Math.min(at + 3, LAST))
   }
-  const invitation = !done ? cue : at === LAST ? 'Grow a new leaf' : 'Drag through the months'
+  const invitation = !done ? cue : at === LAST ? t.again : t.drag
 
-  let story = `Rhodes, Greece. ${day(before.date)}, three days before the fire.`
-  if (lit) story = `${day(data.start)}. NASA satellites pick up ${data.detections} points of fire in two days.`
-  if (done) story = <><Measured step={step} />{at === LAST && 'Almost a year later, the green is not back.'}</>
+  let story = t.before(day(before.date))
+  if (lit) story = t.burning(day(data.start), data.detections)
+  if (done) story = <><Measured step={step} />{at === LAST && t.end}</>
+
+  const said = `${day(step.date)}. ${t.greenness(number(step.value, 2))}${step.usual ? `, ${t.usual(number(step.usual, 2))}` : ''}.`
 
   return (
     <>
@@ -195,7 +197,7 @@ export default function AfterFire({ slug, cue }) {
         <Map at={at} photo={photoFor(step.date)} cut={cut} onCut={setCut} burnt={done} />
         <p className="story" aria-live="polite"><span key={done ? 'done' : story} className="new">{story}</span></p>
         <Year now={step.date}>
-          <Range label="Months after the fire" text={say(step)} min={FIRST} max={LAST} value={at} onChange={move} disabled={!done} style={{ '--from': `${(xOf(steps[FIRST].date) / CHART.width) * 100}%` }} />
+          <Range label={t.months} text={said} min={FIRST} max={LAST} value={at} onChange={move} disabled={!done} style={{ '--from': `${(xOf(steps[FIRST].date) / CHART.width) * 100}%` }} />
         </Year>
         <Source />
       </div>

@@ -1,18 +1,14 @@
 import { useEffect, useRef, useState } from 'react'
-import { projects } from '../data/projects'
 import { measureFrames, measureTimeline } from '../hooks/timeline'
+import { useI18n } from '../i18n'
 import { attachWorld, canDrag, notify } from '../play/bus'
-
-const STOPS = [
-  ...projects.map(({ slug, title }) => ({ id: slug, title })),
-  { id: 'about', title: 'About' },
-  { id: 'contact', title: 'Contact' },
-]
 
 const jumpTo = (top, instant = true) => window.scrollTo({ top, behavior: instant ? 'instant' : 'smooth' })
 
 /** The canvas, its loading line and the index of stops. */
 export default function Stage({ slug, onFail }) {
+  const { t, projects } = useI18n()
+  const stops = [...projects.map(({ slug: id, title }) => ({ id, title })), { id: 'about', title: t.nav.about }, { id: 'contact', title: t.nav.contact }]
   const canvasRef = useRef(null)
   const worldRef = useRef(null)
   const timelineRef = useRef(null)
@@ -136,7 +132,7 @@ export default function Stage({ slug, onFail }) {
       if (!press.dragging && Math.hypot(clientX - press.start, clientY - press.y) < 10) {
         if (press.part) notify(press.slug, 'onTap', press.part)
         // Every blade is a stop. The index at the edge has the same links for the keyboard.
-        if (press.blade !== undefined) jumpTo(timelineRef.current.centre(timelineRef.current.sections.find(({ element }) => element.id === STOPS[press.blade].id)), calm)
+        if (press.blade !== undefined) jumpTo(timelineRef.current.centre(timelineRef.current.sections.find(({ element }) => element.id === (projects[press.blade]?.slug ?? ['about', 'contact'][press.blade - projects.length]))), calm)
       }
       endPress()
     }
@@ -239,7 +235,7 @@ export default function Stage({ slug, onFail }) {
       worldRef.current?.dispose()
       worldRef.current = null
     }
-  }, [onFail])
+  }, [onFail, projects])
 
   useEffect(() => {
     if (slugRef.current === slug) return
@@ -259,11 +255,11 @@ export default function Stage({ slug, onFail }) {
     <>
       <canvas ref={canvasRef} className="world" aria-hidden="true" />
       <p className="loading" hidden={ready} aria-hidden="true">
-        Pouring the glass
+        {t.nav.loading}
         <i style={{ transform: `scaleX(${load})` }} />
       </p>
-      <nav className="stops" aria-label="Sections" inert={Boolean(slug)}>
-        {STOPS.map(({ id, title }) => (
+      <nav className="stops" aria-label={t.nav.sections} inert={Boolean(slug)}>
+        {stops.map(({ id, title }) => (
           <a key={id} href={`#${id}`} aria-current={id === active || (id === 'about' && active === 'skills') ? 'true' : undefined}>
             <span>{title}</span>
           </a>

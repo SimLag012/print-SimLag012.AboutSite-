@@ -1,12 +1,15 @@
+import { useI18n } from '../i18n'
+
 export default function NotFound() {
+  const { t, to } = useI18n()
   return (
     <section className="wrap project-header">
-      <h1>Page not found</h1>
+      <h1>{t.notFound.title}</h1>
       <div className="text">
-        <p className="lead">No page exists at this address. It may have moved, or the link may have a typo.</p>
+        <p className="lead">{t.notFound.text}</p>
         <ul className="links">
-          <li><a href="/">Home</a></li>
-          <li><a href="/#work">All work</a></li>
+          <li><a href={to('/')}>{t.notFound.home}</a></li>
+          <li><a href={to('/#work')}>{t.notFound.work}</a></li>
         </ul>
       </div>
     </section>

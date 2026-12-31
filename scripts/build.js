@@ -11,15 +11,17 @@ await build()
 await build({ logLevel: 'warn', build: { ssr: 'src/prerender.jsx', outDir: ssrDir, copyPublicDir: false } })
 
 const template = await readFile(resolve(dist, 'index.html'), 'utf8')
-const { pages } = await import(pathToFileURL(resolve(ssrDir, 'prerender.js')))
+const { pages, sitemap } = await import(pathToFileURL(resolve(ssrDir, 'prerender.js')))
 
-for (const { file, room, head, body } of pages) {
+for (const { locale, file, room, head, body } of pages) {
   const target = resolve(dist, file)
   await mkdir(dirname(target), { recursive: true })
   await writeFile(target, template
+    .replace('<html lang="en"', `<html lang="${locale}"`)
     .replace('data-room="arrival"', `data-room="${room}"`)
     .replace('<!--head-->', () => head)
     .replace('<!--body-->', () => body))
 }
+await writeFile(resolve(dist, 'sitemap.xml'), sitemap)
 await rm(ssrDir, { recursive: true })
 console.log(`Rendered ${pages.length} pages: ${pages.map(({ file }) => file).join(', ')}`)

@@ -3,6 +3,30 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <script>
+      // Every page opens in the language of the device, or in the one picked at the foot of the page. Without a match it is English.
+      // Search engines read each address as it is, or they would only ever see the English pages.
+      ;(() => {
+        const known = ['en', 'it', 'es', 'fr', 'de']
+        const page = location.pathname.match(/^\/(it|es|fr|de)?(?:\/?(work\/[\w-]+))?\/?$/)
+        let chosen = null
+        try { chosen = localStorage.getItem('language') } catch { /* storage can be blocked */ }
+        const wanted = [chosen, ...navigator.languages.map((tag) => tag.slice(0, 2).toLowerCase())].find((code) => known.includes(code)) ?? 'en'
+        const inside = document.referrer.startsWith(location.origin + '/')
+        if (page && !inside && wanted !== (page[1] ?? 'en') && !/bot|crawl|spider|preview|facebookexternalhit/i.test(navigator.userAgent)) {
+          location.replace('/' + [wanted === 'en' ? '' : wanted, page[2]].filter(Boolean).join('/') + location.search + location.hash)
+        }
+
+        document.addEventListener('click', (event) => {
+          const link = event.target.closest?.('a[data-language]')
+          if (!link) return
+          try { localStorage.setItem('language', link.dataset.language) } catch { /* storage can be blocked */ }
+          // On the home page the other language opens at the same stop.
+          const { room } = document.documentElement.dataset
+          if (!/\/work\//.test(location.pathname)) link.hash = room === 'arrival' ? '' : room
+        }, true)
+      })()
+    </script>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="preload" href="/src/assets/fonts/geologica.woff2" as="font" type="font/woff2" crossorigin />

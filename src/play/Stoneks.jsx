@@ -6,7 +6,7 @@ import market from '../assets/stoneks/market.webp'
 import minigame from '../assets/stoneks/minigame.webp'
 import site from '../assets/stoneks/site.webp'
 import { PLACES } from '../data/cave-people'
-import { STONEKS_CREDIT } from '../data/projects'
+import { useI18n } from '../i18n'
 import { LIGHT } from '../world/pace'
 import { effect, remember, sendGoals } from './bus'
 import Glass from './Glass'
@@ -16,11 +16,9 @@ const pictures = [cave, market, site, house, cart] // in the order of PLACES
 const HITS = 3 // good ones, until the light comes out
 const ZONE = 0.3 // width of the good part of the bar; every miss makes it wider, and the third blow always counts
 const STEP = 0.6 // radians that one press of a key or of the button turns the head
-const BEFORE = 'Researchers were studying blue crystals inside Mount Engtonv.'
-const AFTER = 'You wake up in a cave made of bricks, and everyone says you have always lived here. You are not so sure.'
-const RIDE = 'This ride is only on this page. Pick a place to get off.'
 
 export default function Stoneks({ slug, cue }) {
+  const { t: { cave: t } } = useI18n()
   const [hits, setHits] = useState(0)
   const [misses, setMisses] = useState(0)
   const [awake, setAwake] = useState(false)
@@ -70,36 +68,36 @@ export default function Stoneks({ slug, cue }) {
     onStory: (share) => { if (share > 0.72 && !hits && !misses) setHits(HITS) },
   })
 
-  let story = `${BEFORE} Strike when the marker is in the orange part.`
-  if (hits) story = hits === 1 ? 'The crystal answers.' : 'Something inside it is waking up.'
-  if (misses) story = 'Too early or too late. The crystal keeps still.'
-  if (light) story = 'Then came the light.'
-  if (awake) story = AFTER
+  let story = `${t.before} ${t.aim}`
+  if (hits) story = hits === 1 ? t.first : t.second
+  if (misses) story = t.miss
+  if (light) story = t.light
+  if (awake) story = t.after
   const { people } = PLACES[place], met = person === null ? null : people[person]
-  if (awake && !people.length) story = RIDE
+  if (awake && !people.length) story = t.ride
 
   return (
     <>
-      <Glass cue={awake ? 'Look around' : cue} gone={light && !awake} onCue={awake ? () => lookAside(-STEP) : strikeNext}
+      <Glass cue={awake ? t.look : cue} gone={light && !awake} onCue={awake ? () => lookAside(-STEP) : strikeNext}
         onKeyDown={({ key }) => { if (awake && /^Arrow(Left|Right)$/.test(key)) lookAside(key === 'ArrowLeft' ? STEP : -STEP) }} />
       <div className="play mine">
-        <p className="story" aria-live="polite"><span key={met?.name ?? story} className="new">{met ? <><b>{met.name}</b>{met.line && <q>{met.line}</q>}</> : story}</span></p>
+        <p className="story" aria-live="polite"><span key={met?.id ?? story} className="new">{met ? <><b>{t.people[met.id]}</b>{met.line && <q lang="en">{met.line}</q>}</> : story}</span></p>
         {awake ? (
           <ul className="places">
-            {PLACES.map(({ name }, i) => (
-              <li key={name}><button type="button" aria-pressed={place === i} onClick={() => goTo(i)}>{name}</button></li>
+            {PLACES.map(({ id }, i) => (
+              <li key={id}><button type="button" aria-pressed={place === i} onClick={() => goTo(i)}>{t.places[id]}</button></li>
             ))}
-            {people.length > 0 && <li><button type="button" className="hello" onClick={() => greet(((person ?? -1) + 1) % people.length)}>Say hello</button></li>}
+            {people.length > 0 && <li><button type="button" className="hello" onClick={() => greet(((person ?? -1) + 1) % people.length)}>{t.hello}</button></li>}
           </ul>
         ) : (
           <div className={light ? 'timing over' : 'timing'} style={{ '--zone': zone }} aria-hidden="true"><i ref={marker} /></div>
         )}
-        <p className="note">{STONEKS_CREDIT}</p>
+        <p className="note">{t.credit}</p>
       </div>
       <div className="told">
-        <p>{BEFORE} Then came the light. {AFTER}</p>
-        <img src={minigame} alt="A player with a backpack swings a pickaxe in a grey brick cave with glowing blue crystals. On the right is the bar of the timing minigame." width="900" height="563" loading="lazy" decoding="async" />
-        <p className="note">{STONEKS_CREDIT}</p>
+        <p>{t.before} {t.light} {t.after}</p>
+        <img src={minigame} alt={t.minigame} width="900" height="563" loading="lazy" decoding="async" />
+        <p className="note">{t.credit}</p>
       </div>
     </>
   )
