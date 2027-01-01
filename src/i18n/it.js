@@ -103,7 +103,7 @@ export default {
       credit: '',
       overview: [
         'L’homelab fa due lavori: fa girare i miei servizi ed è il ponte tra i miei progetti hardware.',
-        'Sul lato hardware è collegato a un Raspberry Pi, che uso per il mio sistema operativo, e a una videocamera ESP32.',
+        'Sul lato hardware è collegato a un Raspberry Pi e a una videocamera ESP32.',
       ],
       highlights: [
         ['Film e musica', 'Jellyfin.'],
@@ -209,7 +209,7 @@ export default {
     vikunja: ['Vikunja', 'Tiene le mie attività.'],
     bitwarden: ['Bitwarden', 'Custodisce le mie password, sul mio server.'],
     vpn: ['VPN', 'Mi fa entrare da fuori casa.'],
-    hardware: ['Raspberry Pi ed ESP32', 'Il ponte verso il mio sistema operativo e una piccola videocamera.'],
+    hardware: ['Raspberry Pi ed ESP32', 'Il ponte verso le mie piccole schede e una videocamera.'],
     adblock: ['Blocco pubblicità', 'In programma. Questo posto è ancora vuoto.'],
   },
   reports: {

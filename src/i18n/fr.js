@@ -103,7 +103,7 @@ export default {
       credit: '',
       overview: [
         'Le homelab a deux rôles : il fait tourner mes propres services, et il est le pont entre mes projets matériels.',
-        'Côté matériel, il est relié à un Raspberry Pi, que j’utilise pour mon propre système d’exploitation, et à une caméra ESP32.',
+        'Côté matériel, il est relié à un Raspberry Pi et à une caméra ESP32.',
       ],
       highlights: [
         ['Médias', 'Jellyfin.'],
@@ -209,7 +209,7 @@ export default {
     vikunja: ['Vikunja', 'Garde mes tâches.'],
     bitwarden: ['Bitwarden', 'Garde mes mots de passe, sur mon propre serveur.'],
     vpn: ['VPN', 'Me laisse entrer depuis l’extérieur.'],
-    hardware: ['Raspberry Pi et ESP32', 'Le pont vers mon propre système d’exploitation et une petite caméra.'],
+    hardware: ['Raspberry Pi et ESP32', 'Le pont vers mes petites cartes et une caméra.'],
     adblock: ['Anti-publicité', 'Prévu. Cet emplacement est encore vide.'],
   },
   reports: {

@@ -105,7 +105,7 @@ export default {
       credit: '',
       overview: [
         'The homelab does two jobs: it runs my own services, and it is the bridge between my hardware projects.',
-        'On the hardware side it links to a Raspberry Pi, which I use for my own operating system, and to an ESP32 camera.',
+        'On the hardware side it links to a Raspberry Pi and to an ESP32 camera.',
       ],
       highlights: [
         ['Media', 'Jellyfin.'],
@@ -213,7 +213,7 @@ export default {
     vikunja: ['Vikunja', 'Keeps my tasks.'],
     bitwarden: ['Bitwarden', 'Holds my passwords, on my own server.'],
     vpn: ['VPN', 'Lets me in from outside the house.'],
-    hardware: ['Raspberry Pi and ESP32', 'The bridge to my own operating system and a small camera.'],
+    hardware: ['Raspberry Pi and ESP32', 'The bridge to my small boards and a camera.'],
     adblock: ['Ad blocking', 'Planned. This slot is still empty.'],
   },
   reports: {

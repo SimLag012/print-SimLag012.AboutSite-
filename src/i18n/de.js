@@ -103,7 +103,7 @@ export default {
       credit: '',
       overview: [
         'Das Homelab hat zwei Aufgaben: Es betreibt meine eigenen Dienste und ist die Brücke zwischen meinen Hardware-Projekten.',
-        'Auf der Hardware-Seite ist es mit einem Raspberry Pi verbunden, den ich für mein eigenes Betriebssystem nutze, und mit einer ESP32-Kamera.',
+        'Auf der Hardware-Seite ist es mit einem Raspberry Pi und einer ESP32-Kamera verbunden.',
       ],
       highlights: [
         ['Medien', 'Jellyfin.'],
@@ -209,7 +209,7 @@ export default {
     vikunja: ['Vikunja', 'Verwaltet meine Aufgaben.'],
     bitwarden: ['Bitwarden', 'Bewahrt meine Passwörter auf, auf meinem eigenen Server.'],
     vpn: ['VPN', 'Lässt mich von unterwegs hinein.'],
-    hardware: ['Raspberry Pi und ESP32', 'Die Brücke zu meinem eigenen Betriebssystem und einer kleinen Kamera.'],
+    hardware: ['Raspberry Pi und ESP32', 'Die Brücke zu meinen kleinen Platinen und einer Kamera.'],
     adblock: ['Werbeblocker', 'Geplant. Dieser Platz ist noch leer.'],
   },
   reports: {
